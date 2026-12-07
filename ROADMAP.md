@@ -54,3 +54,23 @@ Releaseblocker für 1.1.1.
    testbar machen; Tokens nie protokollieren.
 4. Formular und Backendtabellen in DDEV responsiv, per Tastatur und mit
    Screenreader-relevanten Labels/Fehlerzuständen prüfen.
+
+## Veröffentlichungsreife (Nische / Schul-Bundle)
+
+Marktanalyse: `docs/market-analysis/` im Parent-Workspace (Vertriebsrang 3;
+ staatliche Anmeldeverfahren in BE/BB begrenzen den Einzelmarkt, Details in
+`06-cross-industry.md`).
+
+1. Schul-Branding neutralisieren: Plugin-Description und Mail-Betreff nennen
+   noch das Tagore-Gymnasium; Seed-Liste mit 39 Berliner Grundschulen
+   (`FlzPuSchool::example_schools`) generalisieren oder entfernen.
+2. Release-Artefakt für 1.1.3 @ `db07ce7` verifizieren; Zwischenstand
+   2026-12-06: `build/pub-ready-20261206/flz_probeunterricht/` im Workspace.
+   Abnahmeprotokoll deckt nur 1.1.1 ab — auf 1.1.3 fortschreiben (PU-01…PU-10
+   gegen das exakte ZIP in DDEV).
+3. i18n (`load_plugin_textdomain()` + `.pot`) und Screenreader-/Kontrastnachweis
+   (P2-Punkte 2 und 4) schließen.
+4. Vertriebsform: nur als Teil eines Schul-Bundles mit `flz_elternsprechtag` /
+   `flz_ags`; Abhängigkeiten (`flz_wpdb_objects`, `flz_ui_components`) öffentlich
+   verfügbar machen.
+5. Tag, Push, Publizieren nur mit ausdrücklicher Freigabe.
