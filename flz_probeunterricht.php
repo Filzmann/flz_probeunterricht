@@ -57,6 +57,7 @@ function flzpu_bootstrap(): bool {
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-flz-pu-schema-migrator.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-flz-pu-csv-contract.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/privacy.php';
+	require_once plugin_dir_path( __FILE__ ) . 'includes/rest.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/unconfirmed-release.php';
 	require_once plugin_dir_path( __FILE__ ) . 'activate-deactivate.php';
 	require_once plugin_dir_path( __FILE__ ) . 'backend/backend.php';
