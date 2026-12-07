@@ -61,3 +61,22 @@ verwenden. Pro Fall genau ein Ergebnis markieren und Abweichungen begründen.
 | Datenschutz und Rückbau freigegeben | [x] ja [ ] nein |
 | Gesamtentscheidung | [x] abgenommen [ ] mit Auflagen abgenommen [ ] nicht abgenommen |
 | Name / Datum | Auftraggeber / 21. September 2026 |
+
+## Automatisierte DDEV-Abnahme gegen das exakte Release-ZIP (2026-12-07)
+
+Umgebung: `tagore-local` (DDEV, PHP 8.3, MariaDB 10.11, Mailpit). Artefakt:
+`build/pub-ready-20261206/flz_probeunterricht/first/flz_probeunterricht-1.1.3.zip`
+(SHA-256 gegen `SHA256SUMS` geprüft, zwei Bauten bytegleich, eine Wurzel, keine verbotenen Dateien).
+Ablauf wie bei EST dokumentiert (ZIP-Installation nach Symlink-Entfernung, synthetische Daten,
+Rollback per DB-Import + Symlinks verifiziert).
+
+| ID | Automatisiertes Ergebnis 2026-12-07 |
+|---|---|
+| PU-01 | Frischinstallation aus ZIP: `flzpu_db_version=2.3.0`, Tabellen vorhanden. |
+| PU-02 | Deaktivieren/Reaktivieren: Schule und Anmeldung erhalten. |
+| PU-03 | Zwei parallele HTTP-POSTs auf den letzten Schulplatz (Kapazität 1): genau 1 Anmeldung, `available_seats=0`, kein negativer Zähler, keine Nebenwirkung des Verlierers. |
+| PU-05 | Adminaktion mit manipuliertem Nonce → Abbruch („abgelaufen“); gültiger Nonce + Cap + Bestätigung → ausgeführt. |
+| PU-07 | Privacy-Exporter liefert Anmeldedaten; Eraser löscht Teilnehmer und gibt den Schulplatz konsistent frei (`available_seats` zurück auf 1). |
+| PU-08 | Retention default: kein Cron; aktiviert: Cron vorhanden; deaktiviert: entfernt. |
+| PU-09 | Seite `/probeunterricht/` HTTP 200, `lang="de"`, Labels/`for`/aria vorhanden (Details in `docs/accessibility-check-20261207.md`). |
+| PU-10 | Rollback verifiziert (DB-Backup + Symlinks). |
