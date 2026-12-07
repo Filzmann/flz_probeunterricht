@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 namespace flz_wpdb_objects {
+	define( 'ABSPATH', __DIR__ . '/' );
 	final class FlzWpdbTransaction {
 		public static array $events = array();
 

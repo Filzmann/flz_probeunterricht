@@ -1,6 +1,8 @@
 <?php
 
-defined('ABSPATH') || PHP_SAPI === 'cli' || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 // Validierungsfehler sind interne/fachliche Meldungen; Escaping erfolgt in der UI.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped

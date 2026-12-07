@@ -1,6 +1,8 @@
 <?php
 
-defined('ABSPATH') || PHP_SAPI === 'cli' || exit;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 // Exception-Texte sind interne Diagnosedaten; Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped

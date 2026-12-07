@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+define( 'ABSPATH', __DIR__ . '/' );
+
 $root = dirname(__DIR__);
 $participant = file_get_contents($root . '/classes/FlzPuParticipant.php');
 $release = file_get_contents($root . '/includes/unconfirmed-release.php');
