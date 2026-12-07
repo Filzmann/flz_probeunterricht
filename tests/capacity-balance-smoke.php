@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace flz_wpdb_objects {
+namespace flz_db_objects {
 	define( 'ABSPATH', __DIR__ . '/' );
-	final class FlzWpdbTransaction {
+	final class FlzDbTransaction {
 		public static array $events = array();
 
 		public static function run( callable $callback, string $operation ) {

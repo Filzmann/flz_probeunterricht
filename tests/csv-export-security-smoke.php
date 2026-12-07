@@ -29,14 +29,14 @@ foreach (
 		throw new RuntimeException( 'Der geschützte Handler ' . $action . ' ist nicht registriert.' );
 	}
 	$permission_position = strpos( $source, "flzpu_assert_csv_export_request('{$action}')" );
-	$download_position = strpos( $source, 'flz_wpdb_objects_send_csv_download', $permission_position ?: 0 );
+	$download_position = strpos( $source, 'flz_db_objects_send_csv_download', $permission_position ?: 0 );
 	if ( false === $permission_position || false === $download_position || $permission_position > $download_position ) {
 		throw new RuntimeException( 'Der Handler ' . $action . ' streamt nicht hinter Capability und Nonce.' );
 	}
 }
 
 $combined = $participants . $schools . $templates;
-if ( str_contains( $combined, 'flz_wpdb_objects_create_csv_file' ) ) {
+if ( str_contains( $combined, 'flz_db_objects_create_csv_file' ) ) {
 	throw new RuntimeException( 'Der Probeunterricht erzeugt weiterhin persistente öffentliche CSV-Dateien.' );
 }
 

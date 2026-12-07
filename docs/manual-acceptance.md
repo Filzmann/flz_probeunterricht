@@ -89,6 +89,6 @@ ausgeführt: `ddev wp plugin check flz_probeunterricht --format=json`. Ergebnis:
 Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
 $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
 (Header `flz-probeunterricht`, Code `flz_probeunterricht`), ggf. trademarked_term („wp“ im Slug
-von flz_wpdb_objects ist laut PCP erlaubt, nur Warning). Details:
+von flz_db_objects ist laut PCP erlaubt, nur Warning). Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 

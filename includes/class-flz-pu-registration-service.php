@@ -17,7 +17,7 @@ final class FlzPuRegistrationService
 	{
 		self::assert_participant_data($data);
 
-		return flz_wpdb_objects\FlzWpdbTransaction::run(
+		return flz_db_objects\FlzDbTransaction::run(
 			static function () use ($data): FlzPuParticipant {
 				$now = function_exists('current_time') ? current_time('mysql') : gmdate('Y-m-d H:i:s');
 				$maximum = FlzPuSetting::lock_capacity_limit();
@@ -59,7 +59,7 @@ final class FlzPuRegistrationService
 			throw new UnexpectedValueException('Der zu aktualisierende Teilnehmer wurde nicht gefunden.');
 		}
 
-		return flz_wpdb_objects\FlzWpdbTransaction::run(
+		return flz_db_objects\FlzDbTransaction::run(
 			static function () use ($participant, $data): FlzPuParticipant {
 				FlzPuSetting::lock_capacity_limit();
 				$current = FlzPuParticipant::get_by_id_for_update((int) $participant->id);
@@ -106,7 +106,7 @@ final class FlzPuRegistrationService
 			throw new UnexpectedValueException('Der zu löschende Teilnehmer wurde nicht gefunden.');
 		}
 
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ($participant): void {
 				FlzPuSetting::lock_capacity_limit();
 				$current = FlzPuParticipant::get_by_id_for_update((int) $participant->id);
@@ -127,7 +127,7 @@ final class FlzPuRegistrationService
 	public static function reset(int $new_available_seats): void
 	{
 		$new_available_seats = max(0, $new_available_seats);
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ($new_available_seats): void {
 				FlzPuSetting::lock_capacity_limit();
 				foreach (FlzPuParticipant::get_all_by() as $participant) {

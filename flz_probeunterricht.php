@@ -5,7 +5,7 @@ Description: Probeunterricht am Tagore-Gymnasium
 Version: 1.1.3
 Author: Filzmann
 License: GPLv2 or later
-Requires Plugins: flz_wpdb_objects, flz_ui_components
+Requires Plugins: flz_db_objects, flz_ui_components
 Text Domain: flz-probeunterricht
 Requires at least: 6.5
 Requires PHP: 8.1
@@ -15,13 +15,13 @@ defined( 'ABSPATH' ) || exit;
 
 const FLZPU_VERSION = '1.1.3';
 const FLZPU_DB_VERSION = '2.3.0';
-const FLZPU_MIN_WPDB_OBJECTS_VERSION = '2.1.0';
+const FLZPU_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZPU_MIN_UI_COMPONENTS_VERSION = '0.1.11';
 
 function flzpu_dependencies_available(): bool {
-	return defined( 'FLZ_WPDB_OBJECTS_VERSION' )
-		&& version_compare( FLZ_WPDB_OBJECTS_VERSION, FLZPU_MIN_WPDB_OBJECTS_VERSION, '>=' )
-		&& class_exists( 'flz_wpdb_objects\\FlzWpdbObject' )
+	return defined( 'FLZ_DB_OBJECTS_VERSION' )
+		&& version_compare( FLZ_DB_OBJECTS_VERSION, FLZPU_MIN_DB_OBJECTS_VERSION, '>=' )
+		&& class_exists( 'flz_db_objects\\FlzDbObject' )
 		&& defined( 'FLZ_UI_COMPONENTS_VERSION' )
 		&& version_compare( FLZ_UI_COMPONENTS_VERSION, FLZPU_MIN_UI_COMPONENTS_VERSION, '>=' )
 		&& function_exists( 'flz_ui' );
@@ -29,7 +29,7 @@ function flzpu_dependencies_available(): bool {
 
 function flzpu_dependency_notice(): void {
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__( 'flz_probeunterricht benötigt aktuelle, aktive Versionen von flz_wpdb_objects und flz_ui_components.', 'flz_probeunterricht' )
+		. esc_html__( 'flz_probeunterricht benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components.', 'flz_probeunterricht' )
 		. '</p></div>';
 }
 

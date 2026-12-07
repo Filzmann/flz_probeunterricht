@@ -31,7 +31,7 @@ function flzpu_schools_page_content(): void
 			$school_id = isset($_POST['school_id']) && $_POST['school_id'] !== ''
 				? absint(wp_unslash($_POST['school_id']))
 				: null;
-			flz_wpdb_objects\FlzWpdbTransaction::run(
+			flz_db_objects\FlzDbTransaction::run(
 				static function () use ($school_id, $name, $capacity): void {
 					FlzPuSetting::lock_capacity_limit();
 					$school = $school_id
@@ -56,7 +56,7 @@ function flzpu_schools_page_content(): void
 
 	if (isset($_POST['school_delete'])) {
 		$school_id = absint(wp_unslash($_POST['school_delete']));
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ($school_id): void {
 				FlzPuSetting::lock_capacity_limit();
 				$school = FlzPuSchool::get_by_id_for_update($school_id);
@@ -122,7 +122,7 @@ function flzpu_export_schools_csv(): void
 
 	try {
 		$schools = FlzPuSchool::get_all_by(order_by: 'name');
-		flz_wpdb_objects_send_csv_download(
+		flz_db_objects_send_csv_download(
 			FlzPuCsvContract::school_header(),
 			FlzPuCsvContract::export_schools($schools),
 			'schools.csv'
@@ -145,7 +145,7 @@ function flzpu_process_schools_csv_file(): ?array
 
 		if ($is_import) {
 			$school_rows = FlzPuCsvContract::parse_schools(
-				flz_wpdb_objects_read_uploaded_csv('schools-csv', 'Importieren der Grundschul-CSV-Datei', false)
+				flz_db_objects_read_uploaded_csv('schools-csv', 'Importieren der Grundschul-CSV-Datei', false)
 			);
 			$plan = flzpu_plan_school_csv_import($school_rows);
 			$proof = flzpu_school_csv_proof_hash($school_rows);
@@ -164,7 +164,7 @@ function flzpu_process_schools_csv_file(): ?array
 		$school_rows = $stage['rows'];
 		$proof = $stage['proof'];
 		$plan = flzpu_plan_school_csv_import($school_rows);
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ($plan, $proof, $school_rows): void {
 				FlzPuSetting::lock_capacity_limit();
 				if (!hash_equals($proof, flzpu_school_csv_proof_hash($school_rows))) {

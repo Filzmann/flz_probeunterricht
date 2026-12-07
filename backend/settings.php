@@ -23,7 +23,7 @@ function flzpu_settings_page_content(): void
 
 	if (isset($_POST['settings'])) {
 		$posted_settings = map_deep(wp_unslash($_POST['settings']), 'sanitize_text_field');
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ($posted_settings): void {
 				FlzPuSetting::lock_capacity_limit();
 				$participant_count = FlzPuParticipant::count_by();
@@ -128,7 +128,7 @@ function flzpu_install_demo_content(): array
 		'participants' => 0,
 	);
 
-	flz_wpdb_objects\FlzWpdbTransaction::run(
+	flz_db_objects\FlzDbTransaction::run(
 		static function () use (&$result): void {
 			$maximum = FlzPuSetting::lock_capacity_limit();
 			$schools = flzpu_ensure_demo_schools(3, $result);

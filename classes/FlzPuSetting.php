@@ -1,9 +1,9 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-use flz_wpdb_objects\FlzWpdbObject;
+use flz_db_objects\FlzDbObject;
 
-class FlzPuSetting extends FlzWpdbObject {
+class FlzPuSetting extends FlzDbObject {
 
 	public string $name;
 	public string $value;
@@ -26,7 +26,7 @@ class FlzPuSetting extends FlzWpdbObject {
 			'MaxTeilnehmerProSchule' => '8',
 			'MaxTeilnehmerGesamt' => '180',
 		);
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ( $defaults ): void {
 				foreach ( $defaults as $name => $value ) {
 					if ( static::get_by_fields( array( 'name' => $name ) ) === null ) {

@@ -148,7 +148,7 @@ function flzpu_export_participants_csv(): void
 
 	try {
 		$participants = FlzPuParticipant::get_all_by(order_by: 'name');
-		flz_wpdb_objects_send_csv_download(
+		flz_db_objects_send_csv_download(
 			FlzPuCsvContract::participant_header(),
 			FlzPuCsvContract::export_participants($participants),
 			'probeunterricht.csv'
@@ -169,7 +169,7 @@ function flzpu_process_participants_csv_file(): ?array
 			return null;
 		}
 		if ($is_import) {
-			$rows = FlzPuCsvContract::parse_participants(flz_wpdb_objects_read_uploaded_csv('participants-csv', 'Importieren der Teilnehmenden-CSV-Datei', false));
+			$rows = FlzPuCsvContract::parse_participants(flz_db_objects_read_uploaded_csv('participants-csv', 'Importieren der Teilnehmenden-CSV-Datei', false));
 			$plan = flzpu_plan_participant_csv_import($rows);
 			$proof = flzpu_participant_csv_proof_hash($rows);
 			FlzCsvImportStage::store('flzpu:participants', get_current_user_id(), $rows, $proof, 15 * MINUTE_IN_SECONDS);
@@ -197,7 +197,7 @@ function flzpu_process_participants_csv_file(): ?array
 		$plan = flzpu_plan_participant_csv_import($rows);
 		$delete_missing_participant_ids = flzpu_requested_participant_csv_deletions($plan);
 
-		flz_wpdb_objects\FlzWpdbTransaction::run(
+		flz_db_objects\FlzDbTransaction::run(
 			static function () use ($plan, $proof, $rows, $delete_missing_participant_ids): void {
 				$maximum = FlzPuSetting::lock_capacity_limit();
 				if (!hash_equals($proof, flzpu_participant_csv_proof_hash($rows))) {

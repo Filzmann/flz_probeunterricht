@@ -50,7 +50,7 @@ msgid "Keine Berechtigung."
 msgstr ""
 
 #: flz_probeunterricht.php:32
-msgid "flz_probeunterricht benötigt aktuelle, aktive Versionen von flz_wpdb_objects und flz_ui_components."
+msgid "flz_probeunterricht benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components."
 msgstr ""
 
 #: flz_probeunterricht.php:72

@@ -71,6 +71,6 @@ Marktanalyse: `docs/market-analysis/` im Parent-Workspace (Vertriebsrang 3;
 3. i18n (`load_plugin_textdomain()` + `.pot`) und Screenreader-/Kontrastnachweis
    (P2-Punkte 2 und 4) schließen.
 4. Vertriebsform: nur als Teil eines Schul-Bundles mit `flz_elternsprechtag` /
-   `flz_ags`; Abhängigkeiten (`flz_wpdb_objects`, `flz_ui_components`) öffentlich
+   `flz_ags`; Abhängigkeiten (`flz_db_objects`, `flz_ui_components`) öffentlich
    verfügbar machen.
 5. Tag, Push, Publizieren nur mit ausdrücklicher Freigabe.
