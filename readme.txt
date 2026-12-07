@@ -1,6 +1,6 @@
 === FLZ Probeunterricht ===
 Contributors: filzmann
-Tags: school, open-day, trial-lessons, registration, signup, capacity
+Tags: school, open-day, trial-lessons, registration, signup
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.1
@@ -9,7 +9,7 @@ Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Organization-independent registration for trial lessons / open days: public signup form, capacity management per school, confirmation emails, CSV import/export.
+Organization-independent registration for trial lessons and open days: public signup, capacity per slot, confirmation mails, CSV export.
 
 == Description ==
 
