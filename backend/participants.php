@@ -155,7 +155,7 @@ function flzpu_export_participants_csv(): void
 		);
 	} catch (Throwable $error) {
 		flzpu_log_error($error, 'Exportieren der Probeunterrichtsteilnehmenden');
-		wp_die(esc_html__('Die Teilnehmenden-CSV konnte nicht erstellt werden.', 'flz-probeunterricht'));
+		wp_die(esc_html__('Die Teilnehmenden-CSV konnte nicht erstellt werden.', 'flz_probeunterricht'));
 	}
 }
 

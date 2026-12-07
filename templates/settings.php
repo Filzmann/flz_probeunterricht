@@ -1,4 +1,5 @@
-<?php $flzpu_ui = flz_ui(); ?>
+<?php
+defined( 'ABSPATH' ) || exit; $flzpu_ui = flz_ui(); ?>
 <div class="wrap">
     <h1>Probeunterricht – Einstellungen</h1>
 	<?php if ( ! empty( $settings_notice ) ) : ?>

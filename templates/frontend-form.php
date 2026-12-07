@@ -1,4 +1,5 @@
 <?php
+defined( 'ABSPATH' ) || exit;
 $flzpu_ui = flz_ui();
 $flzpu_disabled_attrs = $max_reached ? array( 'disabled' => true ) : array();
 $flzpu_school_options = array();

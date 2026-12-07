@@ -1,4 +1,5 @@
 <?php
+defined( 'ABSPATH' ) || exit;
 $flzpu_ui = flz_ui();
 $flzpu_participant_sort_link = static function ( string $label, string $sort ) use ( $flzpu_ui, $participant_orderby, $participant_order, $participant_base_args ): string {
 	return $flzpu_ui->admin_table_sort_link(

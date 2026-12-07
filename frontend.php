@@ -1,4 +1,5 @@
 <?php
+defined( 'ABSPATH' ) || exit;
 
 function flzpu_probeunterricht_form($atts): string
 {
@@ -100,7 +101,7 @@ function flzpu_handle_activation_request(): void
 
 	wp_die(
 		wp_kses_post( $message ),
-		esc_html__( 'Aktivierung', 'flz-probeunterricht' ),
+		esc_html__( 'Aktivierung', 'flz_probeunterricht' ),
 		array( 'response' => 200 )
 	);
 }
