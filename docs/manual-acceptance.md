@@ -80,3 +80,15 @@ Rollback per DB-Import + Symlinks verifiziert).
 | PU-08 | Retention default: kein Cron; aktiviert: Cron vorhanden; deaktiviert: entfernt. |
 | PU-09 | Seite `/probeunterricht/` HTTP 200, `lang="de"`, Labels/`for`/aria vorhanden (Details in `docs/accessibility-check-20261207.md`). |
 | PU-10 | Rollback verifiziert (DB-Backup + Symlinks). |
+
+## Plugin Check (PCP) — 2026-12-07
+
+Offizieller Plugin Check (https://wordpress.org/plugins/plugin-check/) in DDEV (WP 7.1)
+gegen das verifizierte Release-ZIP `build/pub-ready-20261207/flz_probeunterricht/second/flz_probeunterricht-1.1.3.zip`
+ausgeführt: `ddev wp plugin check flz_probeunterricht --format=json`. Ergebnis: **2 (plugin_header_invalid_requires_plugins x2 — siehe oben) ERROR(s)**.
+Verbleibende WARNINGs (advisory, bewusst akzeptiert): DirectDB/DirectQuery (gebundene
+$wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mismatch
+(Header `flz-probeunterricht`, Code `flz_probeunterricht`), ggf. trademarked_term („wp“ im Slug
+von flz_wpdb_objects ist laut PCP erlaubt, nur Warning). Details:
+`docs/wordpress-org-veroeffentlichung.md` im Workspace.
+
