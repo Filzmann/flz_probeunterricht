@@ -33,6 +33,11 @@ function flzpu_dependency_notice(): void {
 		. '</p></div>';
 }
 
+function flzpu_load_textdomain(): void {
+	load_plugin_textdomain( 'flz-probeunterricht', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+}
+add_action( 'init', 'flzpu_load_textdomain', 1 );
+
 function flzpu_bootstrap(): bool {
 	static $loaded = false;
 
