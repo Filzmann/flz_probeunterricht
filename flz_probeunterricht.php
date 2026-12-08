@@ -5,13 +5,17 @@ Description: Probeunterricht am Tagore-Gymnasium
 Version: 1.1.3
 Author: Filzmann
 License: GPLv2 or later
-Requires Plugins: flz-db-objects, flz-ui-components
 Text Domain: flz-probeunterricht
 Requires at least: 6.5
 Requires PHP: 8.1
 */
 
 defined( 'ABSPATH' ) || exit;
+
+// Vendored Shared-Libraries (flz_db_objects, flz_ui_components) aus lib/ laden,
+// sofern nicht bereits eine andere Kopie aktiv ist. Self-contained: kein
+// Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
+require_once __DIR__ . '/lib/loader.php';
 
 const FLZPU_VERSION = '1.1.3';
 const FLZPU_DB_VERSION = '2.3.0';

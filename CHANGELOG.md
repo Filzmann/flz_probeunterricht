@@ -6,6 +6,9 @@ ergänzt.
 
 ## Unreleased
 
+- Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
+  unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
+  das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
 ## 1.1.3
 
 - Vorgemerkte Probeunterrichtsanmeldungen besitzen nun ein separates
