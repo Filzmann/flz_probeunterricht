@@ -91,13 +91,13 @@ $wpdb-Nutzung), NonceVerification.Recommended (GET-Lesezugriffe), textdomain_mis
 (Header `flz-probeunterricht`, Code `flz_probeunterricht`), nach dem Rename flz_wpdb_objects → flz_db_objects (2026-12-07) auch ohne trademarked_term. Details:
 `docs/wordpress-org-veroeffentlichung.md` im Workspace.
 
-## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08)
+## Automatisierte DDEV-Abnahme gegen das vendored Release-ZIP (2026-12-08; readme.txt-Korrektur nachgezogen, ZIP neu gebaut und erneut PCP-geprueft: 0 ERRORs, Seiten 200)
 
 Umgebung: `tagore-local` (DDEV, WordPress 7.1, PHP 8.3, MariaDB 10.11, Mailpit) im sauberen
 Ausgangszustand: DB-Backup als Rückbaupunkt, alle sechs FLZ-Symlinks temporär entfernt,
 die drei Fachplugin-ZIPs frisch nach `wp-content/plugins/` entpackt und aktiviert.
-Artefakt: `build/pub-ready-20261208/flz_probeunterricht/first/flz_probeunterricht-1.1.3.zip`, Commit `a323ea630c05a406fcf0f746a6777ceb4aad0089`,
-SHA-256 `359d504411c3c1b36b8081607e0f36e41055677a3df26180a4af116fe3526178` (gegen `SHA256SUMS` geprüft; zwei Bauten bytegleich; genau eine Wurzel;
+Artefakt: `build/pub-ready-20261208/flz_probeunterricht/first/flz_probeunterricht-1.1.3.zip`, Commit `dffb9c92acf3dee9a58defc9af62c738b3e76707`,
+SHA-256 `8b6b8474cada93d412e162f726aa3bfb0135e4424285cc6bc83efc622e901b8` (gegen `SHA256SUMS` geprüft; zwei Bauten bytegleich; genau eine Wurzel;
 38 vendored `lib/`-Dateien gepackt; kein `Requires Plugins`; nur das Hauptfile mit `Plugin Name:`).
 
 Vendoring-Nachweise (neu gegenüber 2026-12-07): `*_dependencies_available()` true ohne
