@@ -24,13 +24,12 @@ Features:
 * WordPress privacy exporter/eraser; opt-in retention cleanup
 * Data-minimal: name, class, email of the registering person
 
-Dependencies: `flz_db_objects` and `flz_ui_components` must be installed and active (available in the directory or as a bundle download).
+Dependencies: none — the plugin is self-contained. The shared libraries it uses (`flz_db_objects`, `flz_ui_components`) are bundled as vendored copies under `lib/` and load automatically; no other plugin needs to be installed or active.
 
 == Installation ==
 
-1. Install and activate `flz_db_objects` and `flz_ui_components`.
-2. Install and activate FLZ Probeunterricht.
-3. Configure schools and capacity in the admin; create a page with `[flzpu]`.
+1. Install and activate FLZ Probeunterricht.
+2. Configure schools and capacity in the admin; create a page with `[flzpu]`.
 
 == Changelog ==
 
