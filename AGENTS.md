@@ -1,7 +1,7 @@
 # Regeln für flz_probeunterricht
 
 Dieses Repository enthält ausschließlich das Fachplugin
-`flz_probeunterricht`. Es verwaltet Schulen und minderjährige Teilnehmende.
+`flz-probeunterricht`. Es verwaltet Schulen und minderjährige Teilnehmende.
 Personenbezogene Daten, Kapazitäten, CSV, E-Mail, Tokens, Rollen, Capabilities
 und Schemaänderungen sind Risikogrenzen.
 

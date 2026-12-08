@@ -101,7 +101,7 @@ function flzpu_handle_activation_request(): void
 
 	wp_die(
 		wp_kses_post( $message ),
-		esc_html__( 'Aktivierung', 'flz_probeunterricht' ),
+		esc_html__( 'Aktivierung', 'flz-probeunterricht' ),
 		array( 'response' => 200 )
 	);
 }

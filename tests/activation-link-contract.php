@@ -24,7 +24,7 @@ foreach (
 		'! $participant instanceof FlzPuParticipant || ! isset( $_GET[\'token\'] )' => $frontend,
 		'wp_die(' => $frontend,
 		'wp_kses_post( $message )' => $frontend,
-		'esc_html__( \'Aktivierung\', \'flz_probeunterricht\' )' => $frontend,
+		'esc_html__( \'Aktivierung\', \'flz-probeunterricht\' )' => $frontend,
 	) as $needle => $source
 ) {
 	if ( ! str_contains( $source, $needle ) ) {

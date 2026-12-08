@@ -33,12 +33,12 @@ function flzpu_dependencies_available(): bool {
 
 function flzpu_dependency_notice(): void {
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__( 'flz_probeunterricht benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components.', 'flz_probeunterricht' )
+		. esc_html__( 'flz_probeunterricht benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components.', 'flz-probeunterricht' )
 		. '</p></div>';
 }
 
 function flzpu_load_textdomain(): void {
-	load_plugin_textdomain( 'flz_probeunterricht', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	load_plugin_textdomain( 'flz-probeunterricht', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }
 add_action( 'init', 'flzpu_load_textdomain', 1 );
 
@@ -74,7 +74,7 @@ function flzpu_bootstrap(): bool {
 
 function flzpu_activate(): void {
 	if ( ! flzpu_bootstrap() ) {
-		wp_die( esc_html__( 'Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt.', 'flz_probeunterricht' ) );
+		wp_die( esc_html__( 'Aktivierung abgebrochen: Erforderliche FLZ-Plugins fehlen oder sind zu alt.', 'flz-probeunterricht' ) );
 	}
 	flzpu_probeunterricht_activate();
 }

@@ -129,7 +129,7 @@ function flzpu_export_schools_csv(): void
 		);
 	} catch (Throwable $error) {
 		flzpu_log_error($error, 'Exportieren der Grundschulen');
-		wp_die(esc_html__('Die Grundschul-CSV konnte nicht erstellt werden.', 'flz_probeunterricht'));
+		wp_die(esc_html__('Die Grundschul-CSV konnte nicht erstellt werden.', 'flz-probeunterricht'));
 	}
 }
 

@@ -17,7 +17,7 @@ function flzpu_render_admin_error(Throwable $error, string $context): void
 {
 	flzpu_log_error($error, $context);
 	echo '<div class="notice notice-error"><p>'
-		. esc_html__('Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll.', 'flz_probeunterricht')
+		. esc_html__('Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll.', 'flz-probeunterricht')
 		. '</p></div>';
 }
 
@@ -39,7 +39,7 @@ function flzpu_operation_error(Throwable $error, string $operation): flz_db_obje
 function flzpu_assert_admin_request(): void
 {
 	if ( ! current_user_can( 'flz_pu' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'flz_probeunterricht' ) );
+		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-probeunterricht' ) );
 	}
 
 	$request_method = isset( $_SERVER['REQUEST_METHOD'] )
@@ -56,7 +56,7 @@ function flzpu_assert_admin_request(): void
 function flzpu_assert_csv_export_request(string $nonce_action): void
 {
 	if (!current_user_can('flz_pu')) {
-		wp_die(esc_html__('Keine Berechtigung.', 'flz_probeunterricht'));
+		wp_die(esc_html__('Keine Berechtigung.', 'flz-probeunterricht'));
 	}
 
 	check_admin_referer($nonce_action);
