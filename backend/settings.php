@@ -19,7 +19,7 @@ function flzpu_settings_page(): void
 function flzpu_settings_page_content(): void
 {
 	flzpu_assert_admin_request();
-	$settings_notice = '';
+	$flzpu_settings_notice = '';
 
 	if (isset($_POST['settings'])) {
 		$posted_settings = map_deep(wp_unslash($_POST['settings']), 'sanitize_text_field');
@@ -28,38 +28,38 @@ function flzpu_settings_page_content(): void
 				FlzPuSetting::lock_capacity_limit();
 				$participant_count = FlzPuParticipant::count_by();
 				foreach ((array) $posted_settings as $id => $value) {
-					$setting = FlzPuSetting::get_by_id(absint($id));
-					if (!$setting instanceof FlzPuSetting) {
+					$flzpu_setting = FlzPuSetting::get_by_id(absint($id));
+					if (!$flzpu_setting instanceof FlzPuSetting) {
 						throw new UnexpectedValueException('Eine zu speichernde Einstellung wurde nicht gefunden.');
 					}
 					if (!ctype_digit((string) $value)) {
 						throw new UnexpectedValueException('Kapazitätseinstellungen müssen nichtnegative Ganzzahlen sein.');
 					}
 					$numeric_value = (int) $value;
-					if ('MaxTeilnehmerGesamt' === $setting->name && $numeric_value < $participant_count) {
+					if ('MaxTeilnehmerGesamt' === $flzpu_setting->name && $numeric_value < $participant_count) {
 						throw new UnexpectedValueException('Die Gesamtkapazität darf nicht unter der aktuellen Teilnehmerzahl liegen.');
 					}
-					if ('MaxTeilnehmerProSchule' === $setting->name && ($numeric_value < 1 || $numeric_value > 10000)) {
+					if ('MaxTeilnehmerProSchule' === $flzpu_setting->name && ($numeric_value < 1 || $numeric_value > 10000)) {
 						throw new UnexpectedValueException('Die Standardkapazität pro Grundschule muss zwischen 1 und 10000 liegen.');
 					}
-					$setting->value = (string) $numeric_value;
-					$setting->save();
+					$flzpu_setting->value = (string) $numeric_value;
+					$flzpu_setting->save();
 				}
 			},
 			'Speichern der Probeunterrichts-Einstellungen'
 		);
-		$settings_notice = 'Einstellungen gespeichert.';
+		$flzpu_settings_notice = 'Einstellungen gespeichert.';
 	}
 
 	if (isset($_POST['flzpu_privacy_settings'])) {
-		$retention_enabled = isset($_POST['flzpu_retention_enabled']) ? 1 : 0;
-		$retention_months = isset($_POST['flzpu_retention_months'])
+		$flzpu_retention_enabled = isset($_POST['flzpu_retention_enabled']) ? 1 : 0;
+		$flzpu_retention_months = isset($_POST['flzpu_retention_months'])
 			? max(1, min(120, absint(wp_unslash($_POST['flzpu_retention_months']))))
 			: 24;
-		$retention_enabled ? flzpu_schedule_privacy_cleanup() : flzpu_unschedule_privacy_cleanup();
-		update_option('flzpu_retention_enabled', $retention_enabled, false);
-		update_option('flzpu_retention_months', $retention_months, false);
-		$settings_notice = 'Datenschutz- und Aufbewahrungseinstellungen gespeichert.';
+		$flzpu_retention_enabled ? flzpu_schedule_privacy_cleanup() : flzpu_unschedule_privacy_cleanup();
+		update_option('flzpu_retention_enabled', $flzpu_retention_enabled, false);
+		update_option('flzpu_retention_months', $flzpu_retention_months, false);
+		$flzpu_settings_notice = 'Datenschutz- und Aufbewahrungseinstellungen gespeichert.';
 	}
 
 	if (isset($_POST['flzpu_unconfirmed_release_settings'])) {
@@ -70,25 +70,25 @@ function flzpu_settings_page_content(): void
 		update_option('flzpu_unconfirmed_release_enabled', $enabled, false);
 		update_option('flzpu_unconfirmed_release_hours', $hours, false);
 		update_option('flzpu_unconfirmed_warning_hours', $warning, false);
-		$settings_notice = 'Einstellungen für vorgemerkte Anmeldungen gespeichert.';
+		$flzpu_settings_notice = 'Einstellungen für vorgemerkte Anmeldungen gespeichert.';
 	}
 
 	if (isset($_POST['flzpu_install_demo'])) {
 		$created = flzpu_install_demo_content();
-		$settings_notice = sprintf(
+		$flzpu_settings_notice = sprintf(
 			'Demo-Daten angelegt/aktualisiert: %d Grundschulen, %d Beispielanmeldungen.',
 			$created['schools'],
 			$created['participants']
 		);
 	}
 
-	$settings = FlzPuSetting::get_all_by();
-	$retention_enabled = (bool) get_option('flzpu_retention_enabled', 0);
-	$retention_months = flzpu_retention_months();
-	$unconfirmed_release_enabled = (bool) get_option('flzpu_unconfirmed_release_enabled', 0);
-	$unconfirmed_release_hours = flzpu_unconfirmed_release_hours();
-	$unconfirmed_warning_hours = flzpu_unconfirmed_warning_hours();
-	$privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null;
+	$flzpu_settings = FlzPuSetting::get_all_by();
+	$flzpu_retention_enabled = (bool) get_option('flzpu_retention_enabled', 0);
+	$flzpu_retention_months = flzpu_retention_months();
+	$flzpu_unconfirmed_release_enabled = (bool) get_option('flzpu_unconfirmed_release_enabled', 0);
+	$flzpu_unconfirmed_release_hours = flzpu_unconfirmed_release_hours();
+	$flzpu_unconfirmed_warning_hours = flzpu_unconfirmed_warning_hours();
+	$flzpu_privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null;
 	include dirname(__DIR__) . '/templates/settings.php';
 }
 

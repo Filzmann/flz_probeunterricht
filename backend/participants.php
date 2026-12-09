@@ -19,8 +19,8 @@ function flzpu_participants_page(): void
 function flzpu_participants_page_content(): void
 {
 	flzpu_assert_admin_request();
-	$participant_csv_notice = flzpu_process_participants_csv_file();
-	$participant_csv_stage_ready = FlzCsvImportStage::exists('flzpu:participants', get_current_user_id());
+	$flzpu_participant_csv_notice = flzpu_process_participants_csv_file();
+	$flzpu_participant_csv_stage_ready = FlzCsvImportStage::exists('flzpu:participants', get_current_user_id());
 
 	if (isset($_POST['reset_participants'])) {
 		$new_available_seats = isset($_POST['available_seats']) ? intval(wp_unslash($_POST['available_seats'])) : 0;
@@ -28,43 +28,43 @@ function flzpu_participants_page_content(): void
 	}
 
 	if (isset($_POST['participant_delete'])) {
-		$participant = FlzPuParticipant::get_by_id(absint(wp_unslash($_POST['participant_delete'])));
-		if (!$participant instanceof FlzPuParticipant) {
+		$flzpu_participant = FlzPuParticipant::get_by_id(absint(wp_unslash($_POST['participant_delete'])));
+		if (!$flzpu_participant instanceof FlzPuParticipant) {
 			throw new UnexpectedValueException('Der zu löschende Teilnehmer wurde nicht gefunden.');
 		}
-		FlzPuRegistrationService::delete($participant);
+		FlzPuRegistrationService::delete($flzpu_participant);
 	}
 
 	if (isset($_POST['participant_confirm'])) {
-		$participant = FlzPuParticipant::get_by_id(absint(wp_unslash($_POST['participant_confirm'])));
-		if (!$participant instanceof FlzPuParticipant || $participant->isConfirmed) {
+		$flzpu_participant = FlzPuParticipant::get_by_id(absint(wp_unslash($_POST['participant_confirm'])));
+		if (!$flzpu_participant instanceof FlzPuParticipant || $flzpu_participant->isConfirmed) {
 			throw new UnexpectedValueException('Die zu bestätigende Vormerkung wurde nicht gefunden.');
 		}
-		$participant->isConfirmed = true;
-		$participant->activationToken = null;
-		$participant->activationExpiration = null;
-		$participant->activationWarningSentAt = null;
-		$participant->updated_at = current_time('mysql');
-		$participant->save();
+		$flzpu_participant->isConfirmed = true;
+		$flzpu_participant->activationToken = null;
+		$flzpu_participant->activationExpiration = null;
+		$flzpu_participant->activationWarningSentAt = null;
+		$flzpu_participant->updated_at = current_time('mysql');
+		$flzpu_participant->save();
 	}
 
 	if (isset($_POST['participant_bulk_action'])) {
 		$action = sanitize_key(wp_unslash($_POST['participant_bulk_action']));
 		$ids = isset($_POST['participant_bulk_ids']) && is_array($_POST['participant_bulk_ids']) ? array_unique(array_map('absint', wp_unslash($_POST['participant_bulk_ids']))) : array();
 		foreach (array_filter($ids) as $participant_id) {
-			$participant = FlzPuParticipant::get_by_id($participant_id);
-			if (!$participant instanceof FlzPuParticipant || $participant->isConfirmed) {
+			$flzpu_participant = FlzPuParticipant::get_by_id($participant_id);
+			if (!$flzpu_participant instanceof FlzPuParticipant || $flzpu_participant->isConfirmed) {
 				continue;
 			}
 			if ('confirm' === $action) {
-				$participant->isConfirmed = true;
-				$participant->activationToken = null;
-				$participant->activationExpiration = null;
-				$participant->activationWarningSentAt = null;
-				$participant->updated_at = current_time('mysql');
-				$participant->save();
+				$flzpu_participant->isConfirmed = true;
+				$flzpu_participant->activationToken = null;
+				$flzpu_participant->activationExpiration = null;
+				$flzpu_participant->activationWarningSentAt = null;
+				$flzpu_participant->updated_at = current_time('mysql');
+				$flzpu_participant->save();
 			} elseif ('delete' === $action) {
-				FlzPuRegistrationService::delete($participant);
+				FlzPuRegistrationService::delete($flzpu_participant);
 			}
 		}
 	}
@@ -77,61 +77,61 @@ function flzpu_participants_page_content(): void
 		flzpu_save_participant_from_post($participant_save_post);
 	}
 
-	$participants = FlzPuParticipant::get_all_by(order_by: 'name');
-	$schools = FlzPuSchool::get_all_by(order_by: 'name');
+	$flzpu_participants = FlzPuParticipant::get_all_by(order_by: 'name');
+	$flzpu_schools = FlzPuSchool::get_all_by(order_by: 'name');
 
-	$participant_search = flz_ui_admin_filter_text('participant_search');
-	$participant_class_filter = flz_ui_admin_filter_text('class_filter');
-	$participant_school_filter = isset($_GET['school_filter']) ? absint(wp_unslash($_GET['school_filter'])) : 0;
-	$participant_status_filter = isset($_GET['status_filter']) ? sanitize_key(wp_unslash($_GET['status_filter'])) : '';
-	$participant_orderby = flz_ui_admin_orderby(array('id', 'name', 'firstName', 'class', 'email', 'school', 'lunch', 'status'), 'name');
-	$participant_order = flz_ui_admin_order();
+	$flzpu_participant_search = flz_ui_admin_filter_text('participant_search');
+	$flzpu_participant_class_filter = flz_ui_admin_filter_text('class_filter');
+	$flzpu_participant_school_filter = isset($_GET['school_filter']) ? absint(wp_unslash($_GET['school_filter'])) : 0;
+	$flzpu_participant_status_filter = isset($_GET['status_filter']) ? sanitize_key(wp_unslash($_GET['status_filter'])) : '';
+	$flzpu_participant_orderby = flz_ui_admin_orderby(array('id', 'name', 'firstName', 'class', 'email', 'school', 'lunch', 'status'), 'name');
+	$flzpu_participant_order = flz_ui_admin_order();
 
-	$participant_base_args = array('page' => 'flzpu_participants');
-	if ($participant_search !== '') {
-		$participant_base_args['participant_search'] = $participant_search;
+	$flzpu_participant_base_args = array('page' => 'flzpu_participants');
+	if ($flzpu_participant_search !== '') {
+		$flzpu_participant_base_args['participant_search'] = $flzpu_participant_search;
 	}
-	if ($participant_class_filter !== '') {
-		$participant_base_args['class_filter'] = $participant_class_filter;
+	if ($flzpu_participant_class_filter !== '') {
+		$flzpu_participant_base_args['class_filter'] = $flzpu_participant_class_filter;
 	}
-	if ($participant_school_filter > 0) {
-		$participant_base_args['school_filter'] = $participant_school_filter;
+	if ($flzpu_participant_school_filter > 0) {
+		$flzpu_participant_base_args['school_filter'] = $flzpu_participant_school_filter;
 	}
-	if ($participant_status_filter !== '') {
-		$participant_base_args['status_filter'] = $participant_status_filter;
+	if ($flzpu_participant_status_filter !== '') {
+		$flzpu_participant_base_args['status_filter'] = $flzpu_participant_status_filter;
 	}
 
-	$participant_status_options = array();
-	$participant_class_options = array();
-	$participant_school_filter_options = array('0' => 'alle Schulen');
-	foreach ($schools as $school) {
-		if (!empty($school->id)) {
-			$participant_school_filter_options[(string) $school->id] = (string) $school->name;
+	$flzpu_participant_status_options = array();
+	$flzpu_participant_class_options = array();
+	$flzpu_participant_school_filter_options = array('0' => 'alle Schulen');
+	foreach ($flzpu_schools as $flzpu_school) {
+		if (!empty($flzpu_school->id)) {
+			$flzpu_participant_school_filter_options[(string) $flzpu_school->id] = (string) $flzpu_school->name;
 		}
 	}
-	foreach ($participants as $participant) {
-		if (trim((string) $participant->status) !== '') {
-			$participant_status_options[(string) $participant->status] = (string) $participant->status;
+	foreach ($flzpu_participants as $flzpu_participant) {
+		if (trim((string) $flzpu_participant->status) !== '') {
+			$flzpu_participant_status_options[(string) $flzpu_participant->status] = (string) $flzpu_participant->status;
 		}
-		if (trim((string) $participant->class) !== '') {
-			$participant_class_options[(string) $participant->class] = (string) $participant->class;
+		if (trim((string) $flzpu_participant->class) !== '') {
+			$flzpu_participant_class_options[(string) $flzpu_participant->class] = (string) $flzpu_participant->class;
 		}
 	}
-	ksort($participant_status_options, SORT_NATURAL | SORT_FLAG_CASE);
-	ksort($participant_class_options, SORT_NATURAL | SORT_FLAG_CASE);
-	$participant_status_options = array('' => 'alle Status') + $participant_status_options;
-	$participant_class_options = array('' => 'alle Klassen') + $participant_class_options;
+	ksort($flzpu_participant_status_options, SORT_NATURAL | SORT_FLAG_CASE);
+	ksort($flzpu_participant_class_options, SORT_NATURAL | SORT_FLAG_CASE);
+	$flzpu_participant_status_options = array('' => 'alle Status') + $flzpu_participant_status_options;
+	$flzpu_participant_class_options = array('' => 'alle Klassen') + $flzpu_participant_class_options;
 
-	$participants = flzpu_filter_participants(
-		$participants,
-		$participant_search,
-		$participant_class_filter,
-		$participant_school_filter,
-		$participant_status_filter
+	$flzpu_participants = flzpu_filter_participants(
+		$flzpu_participants,
+		$flzpu_participant_search,
+		$flzpu_participant_class_filter,
+		$flzpu_participant_school_filter,
+		$flzpu_participant_status_filter
 	);
-	flzpu_sort_participants($participants, $participant_orderby, $participant_order);
+	flzpu_sort_participants($flzpu_participants, $flzpu_participant_orderby, $flzpu_participant_order);
 
-	$participant_csv_export_url = wp_nonce_url(
+	$flzpu_participant_csv_export_url = wp_nonce_url(
 		admin_url('admin-post.php?action=flzpu_export_participants_csv'),
 		'flzpu_export_participants_csv'
 	);

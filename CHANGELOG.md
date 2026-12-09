@@ -6,6 +6,10 @@ ergänzt.
 
 ## Unreleased
 
+- Review-Vorbereitung: Template-Variablen auf den Präfix `flzpu_` umgestellt,
+  `load_plugin_textdomain()` entfernt, vendored `flz_db_objects` 2.1.1
+  (wp_trigger_error statt direktem PHP-Logging).
+
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.

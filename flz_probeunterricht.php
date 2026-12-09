@@ -2,7 +2,7 @@
 /*
 Plugin Name: FLZ Probeunterricht
 Description: Probeunterricht am Tagore-Gymnasium
-Version: 1.1.5
+Version: 1.1.6
 Author: Filzmann
 License: GPLv2 or later
 Text Domain: flz-probeunterricht
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
 
-const FLZPU_VERSION = '1.1.5';
+const FLZPU_VERSION = '1.1.6';
 const FLZPU_DB_VERSION = '2.3.0';
 const FLZPU_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZPU_MIN_UI_COMPONENTS_VERSION = '0.1.11';
@@ -36,11 +36,6 @@ function flzpu_dependency_notice(): void {
 		. esc_html__( 'flz_probeunterricht benötigt aktuelle, aktive Versionen von flz_db_objects und flz_ui_components.', 'flz-probeunterricht' )
 		. '</p></div>';
 }
-
-function flzpu_load_textdomain(): void {
-	load_plugin_textdomain( 'flz-probeunterricht', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-}
-add_action( 'init', 'flzpu_load_textdomain', 1 );
 
 function flzpu_bootstrap(): bool {
 	static $loaded = false;

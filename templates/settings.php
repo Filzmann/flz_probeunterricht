@@ -2,11 +2,11 @@
 defined( 'ABSPATH' ) || exit; $flzpu_ui = flz_ui(); ?>
 <div class="wrap">
     <h1>Probeunterricht – Einstellungen</h1>
-	<?php if ( ! empty( $settings_notice ) ) : ?>
-		<?php echo $flzpu_ui->notice( $settings_notice, 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+	<?php if ( ! empty( $flzpu_settings_notice ) ) : ?>
+		<?php echo $flzpu_ui->notice( $flzpu_settings_notice, 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
 	<?php endif; ?>
-	<?php if ( null !== $privacy_deleted ) : ?>
-		<?php echo $flzpu_ui->notice( sprintf( 'Abgelaufene Anmeldungen gelöscht: %d.', $privacy_deleted ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+	<?php if ( null !== $flzpu_privacy_deleted ) : ?>
+		<?php echo $flzpu_ui->notice( sprintf( 'Abgelaufene Anmeldungen gelöscht: %d.', $flzpu_privacy_deleted ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
 	<?php endif; ?>
     <div class="flz-ui-panel">
         <h2>Grundeinstellungen</h2>
@@ -17,12 +17,12 @@ defined( 'ABSPATH' ) || exit; $flzpu_ui = flz_ui(); ?>
                 <th>Name</th>
                 <th>Wert</th>
             </tr>
-            <?php foreach ( $settings as $setting ) : ?>
-				<?php $flzpu_setting_args = flzpu_setting_input_args( (string) $setting->name, (string) $setting->value ); ?>
+            <?php foreach ( $flzpu_settings as $flzpu_setting ) : ?>
+				<?php $flzpu_setting_args = flzpu_setting_input_args( (string) $flzpu_setting->name, (string) $flzpu_setting->value ); ?>
                 <tr>
-	                    <td><?php echo esc_html( $setting->name ); ?></td>
+	                    <td><?php echo esc_html( $flzpu_setting->name ); ?></td>
                     <td>
-						<?php echo $flzpu_ui->input( (string) $flzpu_setting_args['type'], array_merge( $flzpu_setting_args, array( 'name' => 'settings[' . $setting->id . ']', 'label' => (string) $setting->name, 'required' => true ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+						<?php echo $flzpu_ui->input( (string) $flzpu_setting_args['type'], array_merge( $flzpu_setting_args, array( 'name' => 'settings[' . $flzpu_setting->id . ']', 'label' => (string) $flzpu_setting->name, 'required' => true ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
                     </td>
 
                 </tr>
@@ -37,9 +37,9 @@ defined( 'ABSPATH' ) || exit; $flzpu_ui = flz_ui(); ?>
 		<p>Neue Anmeldungen sind vorgemerkt, bis der Link in der E-Mail bestätigt wurde. Die Freigabeautomatik ist standardmäßig ausgeschaltet.</p>
 		<?php echo $flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
 			<?php echo $flzpu_ui->hidden( 'flzpu_unconfirmed_release_settings', '1' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
-			<?php echo $flzpu_ui->field( array( 'type' => 'checkbox', 'name' => 'flzpu_unconfirmed_release_enabled', 'label' => 'Vorgemerkte Anmeldungen automatisch freigeben', 'checked' => $unconfirmed_release_enabled ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
-			<?php echo $flzpu_ui->input( 'number', array( 'name' => 'flzpu_unconfirmed_release_hours', 'label' => 'Stunden bis zur Freigabe', 'value' => $unconfirmed_release_hours, 'min' => 1, 'max' => 720, 'required' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
-			<?php echo $flzpu_ui->input( 'number', array( 'name' => 'flzpu_unconfirmed_warning_hours', 'label' => 'Warnung vor der Freigabe (Stunden)', 'value' => $unconfirmed_warning_hours, 'min' => 0, 'max' => 719, 'required' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
+			<?php echo $flzpu_ui->field( array( 'type' => 'checkbox', 'name' => 'flzpu_unconfirmed_release_enabled', 'label' => 'Vorgemerkte Anmeldungen automatisch freigeben', 'checked' => $flzpu_unconfirmed_release_enabled ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
+			<?php echo $flzpu_ui->input( 'number', array( 'name' => 'flzpu_unconfirmed_release_hours', 'label' => 'Stunden bis zur Freigabe', 'value' => $flzpu_unconfirmed_release_hours, 'min' => 1, 'max' => 720, 'required' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
+			<?php echo $flzpu_ui->input( 'number', array( 'name' => 'flzpu_unconfirmed_warning_hours', 'label' => 'Warnung vor der Freigabe (Stunden)', 'value' => $flzpu_unconfirmed_warning_hours, 'min' => 0, 'max' => 719, 'required' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
 			<?php echo $flzpu_ui->button_save( array( 'label' => 'Vormerkungseinstellungen speichern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Button. ?>
 		<?php echo $flzpu_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
 	</div>
@@ -49,8 +49,8 @@ defined( 'ABSPATH' ) || exit; $flzpu_ui = flz_ui(); ?>
 		<p>Automatische Löschung ist standardmäßig deaktiviert. Die vorgeschlagene Frist beträgt 24 Monate ab dem ursprünglichen Anmeldedatum.</p>
 		<?php echo $flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
 			<?php echo $flzpu_ui->hidden( 'flzpu_privacy_settings', '1' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
-			<?php echo $flzpu_ui->field( array( 'type' => 'checkbox', 'name' => 'flzpu_retention_enabled', 'label' => 'Automatische Löschung aktivieren', 'checked' => $retention_enabled ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
-			<?php echo $flzpu_ui->input( 'number', array( 'name' => 'flzpu_retention_months', 'label' => 'Aufbewahrungsfrist in Monaten', 'value' => $retention_months, 'min' => 1, 'max' => 120, 'required' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
+			<?php echo $flzpu_ui->field( array( 'type' => 'checkbox', 'name' => 'flzpu_retention_enabled', 'label' => 'Automatische Löschung aktivieren', 'checked' => $flzpu_retention_enabled ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
+			<?php echo $flzpu_ui->input( 'number', array( 'name' => 'flzpu_retention_months', 'label' => 'Aufbewahrungsfrist in Monaten', 'value' => $flzpu_retention_months, 'min' => 1, 'max' => 120, 'required' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Feld. ?>
 			<?php echo $flzpu_ui->button_save( array( 'label' => 'Aufbewahrungseinstellungen speichern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Button. ?>
 		<?php echo $flzpu_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
 
