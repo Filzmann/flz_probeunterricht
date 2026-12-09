@@ -9,6 +9,14 @@ ergänzt.
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
+## 1.1.5 (2026-12-09)
+
+- Vendored flz_db_objects aktualisiert: SQL-Bezeichner (Tabellen-, Spalten-,
+  Schema-Namen) werden zentral in Backticks gequotet — reservierte
+  MySQL-Schlüsselwörter (`start`, `end`) als Spaltennamen brechen die
+  Tabellenerzeugung auf MySQL sonst mit einem Aktivierungs-Fatal. Loader
+  verankert Asset-URLs an `plugins_url( 'lib/…', WP_PLUGIN_DIR/<slug>/<hauptdatei> )`.
+
 ## 1.1.4 (2026-12-09)
 
 - readme.txt: `Tested up to` auf 7.2 angehoben — der automatisierte Upload-Scan
