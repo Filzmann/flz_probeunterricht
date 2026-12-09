@@ -12,7 +12,7 @@ function flzpu_probeunterricht_form($atts): string
         ),
         $atts
     );
-    $essen = filter_var($atts['essen'], FILTER_VALIDATE_BOOLEAN); // Konvertiere den Wert des Parameters in einen boolschen Wert
+    $flzpu_essen = filter_var($atts['essen'], FILTER_VALIDATE_BOOLEAN); // Konvertiere den Wert des Parameters in einen boolschen Wert
 
 
 	try {
@@ -54,14 +54,14 @@ function flzpu_probeunterricht_form($atts): string
 			}
 		}
 
-		$max_reached = (int) FlzPuSetting::get_value_by_name( 'MaxTeilnehmerGesamt' )
+		$flzpu_max_reached = (int) FlzPuSetting::get_value_by_name( 'MaxTeilnehmerGesamt' )
 			- FlzPuParticipant::count_by() <= 0;
-		$schools = FlzPuSchool::get_all_by( order_by: 'name' );
+		$flzpu_schools = FlzPuSchool::get_all_by( order_by: 'name' );
 	} catch ( Throwable $error ) {
 		flzpu_log_error( $error, 'Verarbeiten der öffentlichen Probeunterrichtsseite' );
 		$out .= flz_ui()->notice( 'Die Anfrage konnte wegen eines technischen Fehlers nicht verarbeitet werden. Bitte später erneut versuchen.', 'error' );
-		$max_reached = true;
-		$schools = array();
+		$flzpu_max_reached = true;
+		$flzpu_schools = array();
 	}
 
 	ob_start();
