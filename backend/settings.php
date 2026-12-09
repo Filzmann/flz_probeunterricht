@@ -88,7 +88,7 @@ function flzpu_settings_page_content(): void
 	$flzpu_unconfirmed_release_enabled = (bool) get_option('flzpu_unconfirmed_release_enabled', 0);
 	$flzpu_unconfirmed_release_hours = flzpu_unconfirmed_release_hours();
 	$flzpu_unconfirmed_warning_hours = flzpu_unconfirmed_warning_hours();
-	$flzpu_privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null;
+	$flzpu_privacy_deleted = isset($_GET['privacy_deleted']) ? absint(wp_unslash($_GET['privacy_deleted'])) : null; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	include dirname(__DIR__) . '/templates/settings.php';
 }
 

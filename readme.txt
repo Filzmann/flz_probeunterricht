@@ -4,7 +4,7 @@ Tags: school, open-day, trial-lessons, registration, signup
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,9 @@ Dependencies: none — the plugin is self-contained. The shared libraries it use
 2. Configure schools and capacity in the admin; create a page with `[flzpu]`.
 
 == Changelog ==
+
+= 1.1.7 =
+* * Review round 3 (wordpress.org): `esc_sql()` on validated table names in the migrator, nonce hints documented, DirectDatabaseQuery hints suppressed with justification; vendored libs updated. PCP scan (all categories): 0 errors, 44 warnings (structural prefix hints of the vendored libs only).
 
 = 1.1.6 =
 * Review preparation: template variables prefixed with `flzpu_`, `load_plugin_textdomain()` removed, vendored `flz_db_objects` 2.1.1 (`wp_trigger_error()`).

@@ -77,22 +77,22 @@ function flzpu_probeunterricht_form($atts): string
  */
 function flzpu_handle_activation_request(): void
 {
-	if ( ! isset( $_GET['flzpu_activate'] ) ) {
+	if ( ! isset( $_GET['flzpu_activate'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 		return;
 	}
 
-	if ( '1' !== sanitize_text_field( wp_unslash( $_GET['flzpu_activate'] ) ) ) {
+	if ( '1' !== sanitize_text_field( wp_unslash( $_GET['flzpu_activate'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 		return;
 	}
 
 	try {
-		$participant = isset( $_GET['id'] )
-			? FlzPuParticipant::get_by_id( absint( wp_unslash( $_GET['id'] ) ) )
+		$participant = isset( $_GET['id'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+			? FlzPuParticipant::get_by_id( absint( wp_unslash( $_GET['id'] ) ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 			: null;
-		if ( ! $participant instanceof FlzPuParticipant || ! isset( $_GET['token'] ) ) {
+		if ( ! $participant instanceof FlzPuParticipant || ! isset( $_GET['token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 			$message = flz_ui()->notice( 'Der Aktivierungslink ist ungültig.', 'error' );
 		} else {
-			$message = $participant->activate( sanitize_text_field( wp_unslash( $_GET['token'] ) ) );
+			$message = $participant->activate( sanitize_text_field( wp_unslash( $_GET['token'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 		}
 	} catch ( Throwable $error ) {
 		flzpu_log_error( $error, 'Verarbeiten eines Aktivierungslinks' );

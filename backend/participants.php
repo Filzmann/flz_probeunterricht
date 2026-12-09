@@ -82,8 +82,8 @@ function flzpu_participants_page_content(): void
 
 	$flzpu_participant_search = flz_ui_admin_filter_text('participant_search');
 	$flzpu_participant_class_filter = flz_ui_admin_filter_text('class_filter');
-	$flzpu_participant_school_filter = isset($_GET['school_filter']) ? absint(wp_unslash($_GET['school_filter'])) : 0;
-	$flzpu_participant_status_filter = isset($_GET['status_filter']) ? sanitize_key(wp_unslash($_GET['status_filter'])) : '';
+	$flzpu_participant_school_filter = isset($_GET['school_filter']) ? absint(wp_unslash($_GET['school_filter'])) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+	$flzpu_participant_status_filter = isset($_GET['status_filter']) ? sanitize_key(wp_unslash($_GET['status_filter'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	$flzpu_participant_orderby = flz_ui_admin_orderby(array('id', 'name', 'firstName', 'class', 'email', 'school', 'lunch', 'status'), 'name');
 	$flzpu_participant_order = flz_ui_admin_order();
 

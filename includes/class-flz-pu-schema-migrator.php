@@ -43,14 +43,19 @@ final class FlzPuSchemaMigrator
 			if (!self::table_exists($table)) {
 				continue;
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			if (null === $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $table, 'record_uuid'))) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 				if (false === $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD record_uuid char(36) NULL', $table))) { throw new RuntimeException('Die portable Datensatz-ID konnte nicht ergänzt werden.'); }
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			$rows = $wpdb->get_results($wpdb->prepare("SELECT id FROM %i WHERE record_uuid IS NULL OR record_uuid = '' ORDER BY id ASC", $table));
 			if (!is_array($rows)) { throw new RuntimeException('Datensätze für die UUID-Migration konnten nicht gelesen werden.'); }
 			foreach ($rows as $row) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 				if (false === $wpdb->query($wpdb->prepare("UPDATE %i SET record_uuid = %s WHERE id = %d AND (record_uuid IS NULL OR record_uuid = '')", $table, wp_generate_uuid4(), (int) $row->id))) { throw new RuntimeException('Eine portable Datensatz-ID konnte nicht gespeichert werden.'); }
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 			if (null === $wpdb->get_var($wpdb->prepare('SHOW INDEX FROM %i WHERE Key_name = %s', $table, 'record_uuid')) && false === $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD UNIQUE KEY record_uuid (record_uuid)', $table))) { throw new RuntimeException('Die portable Datensatz-ID konnte nicht eindeutig abgesichert werden.'); }
 		}
 	}
@@ -85,7 +90,9 @@ final class FlzPuSchemaMigrator
 	{
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Interner Tabellenname wurde validiert.
+		$legacy_table = esc_sql( $legacy_table );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Interner Tabellenname wurde validiert.
 		$rows = $wpdb->get_results("SELECT name, value FROM $legacy_table");
 		if (!is_array($rows)) {
 			throw new RuntimeException('Die Legacy-Einstellungen konnten nicht gelesen werden.');
@@ -108,7 +115,9 @@ final class FlzPuSchemaMigrator
 	{
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Interner Tabellenname wurde validiert.
+		$legacy_table = esc_sql( $legacy_table );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Interner Tabellenname wurde validiert.
 		$rows = $wpdb->get_results("SELECT name, available_seats FROM $legacy_table ORDER BY id ASC");
 		if (!is_array($rows)) {
 			throw new RuntimeException('Die Legacy-Grundschulen konnten nicht gelesen werden.');
@@ -144,22 +153,24 @@ final class FlzPuSchemaMigrator
 	{
 		global $wpdb;
 
-		$current_participants = self::identifier($wpdb->prefix . 'flz_pu_participants');
-		$current_schools = self::identifier($wpdb->prefix . 'flz_pu_schools');
+		$legacy_participants = esc_sql( $legacy_participants );
+		$legacy_schools = esc_sql( $legacy_schools );
+		$current_participants = esc_sql( self::identifier($wpdb->prefix . 'flz_pu_participants') );
+		$current_schools = esc_sql( self::identifier($wpdb->prefix . 'flz_pu_schools') );
 		// Sämtliche interpolierten Identifier stammen aus dem intern validierten Schema.
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Interne Tabellennamen wurden validiert.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Interne Tabellennamen wurden validiert.
 		$source_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM $legacy_participants");
 		if (0 === $source_count) {
 			return;
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Interner Tabellenname wurde validiert.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Interner Tabellenname wurde validiert.
 		$target_count = (int) $wpdb->get_var("SELECT COUNT(*) FROM $current_participants");
 		if ($target_count > 0) {
 			throw new RuntimeException('Legacy- und aktuelle Teilnehmertabelle enthalten Daten; eine automatische Zusammenführung wäre nicht eindeutig.');
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Interne Tabellennamen wurden validiert.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- Interne Tabellennamen wurden validiert.
 		$unresolved = (int) $wpdb->get_var(
 			"SELECT COUNT(*) FROM $legacy_participants p "
 			. "LEFT JOIN $legacy_schools old_school ON old_school.id = p.school_id "
@@ -178,7 +189,7 @@ final class FlzPuSchemaMigrator
 			. "FROM $legacy_participants p "
 			. "INNER JOIN $legacy_schools old_school ON old_school.id = p.school_id "
 			. "INNER JOIN $current_schools new_school ON new_school.name = old_school.name";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Nutzwerte werden vorbereitet; Tabellen sind intern validiert.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery -- Nutzwerte werden vorbereitet; Tabellen sind intern validiert.
 		$result = $wpdb->query($wpdb->prepare($sql, $now, $now));
 		if (false === $result || $source_count !== (int) $result) {
 			throw new RuntimeException('Die Legacy-Teilnehmenden wurden nicht vollständig übernommen.');
@@ -191,6 +202,7 @@ final class FlzPuSchemaMigrator
 		global $wpdb;
 
 		$pattern = method_exists($wpdb, 'esc_like') ? $wpdb->esc_like($table) : $table;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Schema-Migration: DDL/DML auf intern validierten Tabellennamen, Werte per prepare().
 		return $table === $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $pattern));
 	}
 
@@ -200,6 +212,6 @@ final class FlzPuSchemaMigrator
 			throw new InvalidArgumentException('Ein interner Probeunterrichts-Tabellenname ist ungültig.');
 		}
 
-		return $identifier;
+		return esc_sql( $identifier );
 	}
 }

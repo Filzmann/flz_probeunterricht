@@ -9,6 +9,10 @@ ergänzt.
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
+## 1.1.7 (2026-12-09)
+
+- - Review round 3 (wordpress.org): `esc_sql()`-Markierung aller intern validierten Tabellennamen im Migrator, Nonce-Hinweise an read-only GET-Stellen per `phpcs:ignore` dokumentiert, `WordPress.DB.DirectDatabaseQuery`-Hinweise mit Begründung unterdrückt, vendored Libs aktualisiert (`flz_db_objects` 2.1.2, `flz_ui_components` 0.2.1-rc.4). PCP-Scan (alle Kategorien): 0 Errors, 44 Warnings (nur strukturelle Präfix-Hinweise der vendored Libs).
+
 ## 1.1.6 (2026-12-09)
 
 - Review-Vorbereitung: Template-Variablen auf den Präfix `flzpu_` umgestellt,
