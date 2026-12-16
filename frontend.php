@@ -39,10 +39,10 @@ function flzpu_probeunterricht_form($atts): string
 			$registration_saved = true;
 			try {
 				$participant->send_activation_email();
-				$out .= flz_ui()->notice( 'Danke, die Anmeldung und die Aktivierungs-E-Mail wurden versendet.', 'success' );
+				$out .= flzlib_ui()->notice( 'Danke, die Anmeldung und die Aktivierungs-E-Mail wurden versendet.', 'success' );
 			} catch ( Throwable $mail_error ) {
 				flzpu_log_error( $mail_error, 'Versenden der Aktivierungs-E-Mail nach gespeicherter Anmeldung' );
-				$out .= flz_ui()->notice( 'Die Anmeldung wurde gespeichert, aber die Aktivierungs-E-Mail konnte nicht versendet werden. Bitte kontaktieren Sie die Schule.', 'error' );
+				$out .= flzlib_ui()->notice( 'Die Anmeldung wurde gespeichert, aber die Aktivierungs-E-Mail konnte nicht versendet werden. Bitte kontaktieren Sie die Schule.', 'error' );
 			}
 
 			if ( ! empty( $atts['danke'] ) ) {
@@ -59,7 +59,7 @@ function flzpu_probeunterricht_form($atts): string
 		$flzpu_schools = FlzPuSchool::get_all_by( order_by: 'name' );
 	} catch ( Throwable $error ) {
 		flzpu_log_error( $error, 'Verarbeiten der öffentlichen Probeunterrichtsseite' );
-		$out .= flz_ui()->notice( 'Die Anfrage konnte wegen eines technischen Fehlers nicht verarbeitet werden. Bitte später erneut versuchen.', 'error' );
+		$out .= flzlib_ui()->notice( 'Die Anfrage konnte wegen eines technischen Fehlers nicht verarbeitet werden. Bitte später erneut versuchen.', 'error' );
 		$flzpu_max_reached = true;
 		$flzpu_schools = array();
 	}
@@ -90,13 +90,13 @@ function flzpu_handle_activation_request(): void
 			? FlzPuParticipant::get_by_id( absint( wp_unslash( $_GET['id'] ) ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 			: null;
 		if ( ! $participant instanceof FlzPuParticipant || ! isset( $_GET['token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
-			$message = flz_ui()->notice( 'Der Aktivierungslink ist ungültig.', 'error' );
+			$message = flzlib_ui()->notice( 'Der Aktivierungslink ist ungültig.', 'error' );
 		} else {
 			$message = $participant->activate( sanitize_text_field( wp_unslash( $_GET['token'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 		}
 	} catch ( Throwable $error ) {
 		flzpu_log_error( $error, 'Verarbeiten eines Aktivierungslinks' );
-		$message = flz_ui()->notice( 'Die Aktivierung konnte wegen eines technischen Fehlers nicht verarbeitet werden. Bitte später erneut versuchen.', 'error' );
+		$message = flzlib_ui()->notice( 'Die Aktivierung konnte wegen eines technischen Fehlers nicht verarbeitet werden. Bitte später erneut versuchen.', 'error' );
 	}
 
 	wp_die(
@@ -117,11 +117,11 @@ add_shortcode( 'flzpu', 'flzpu_probeunterricht_form' );
  * Registriert den Gutenberg-Block für das Probeunterrichtsformular.
  */
 function flzpu_register_blocks(): void {
-	if ( ! function_exists( 'flz_ui_register_shortcode_block' ) ) {
+	if ( ! function_exists( 'flzlib_ui_register_shortcode_block' ) ) {
 		return;
 	}
 
-	flz_ui_register_shortcode_block( array(
+	flzlib_ui_register_shortcode_block( array(
 		'name'        => 'flz/probeunterricht',
 		'shortcode'   => 'flzpu',
 		'title'       => 'FLZ Probeunterricht',
@@ -161,8 +161,8 @@ function flzpu_maybe_enqueue_frontend_ui_assets(): void
 	$content = is_object($post) && isset($post->post_content) ? (string) $post->post_content : '';
 	if (
 		(has_shortcode($content, 'flzpu') || has_block('flz/probeunterricht', $content))
-		&& function_exists('flz_ui_components_enqueue_assets')
+		&& function_exists('flzlib_ui_components_enqueue_assets')
 	) {
-		flz_ui_components_enqueue_assets();
+		flzlib_ui_components_enqueue_assets();
 	}
 }

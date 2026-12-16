@@ -156,9 +156,9 @@ class FlzPuParticipant extends FlzPerson{
 			$this->activationWarningSentAt = null;
 			$this->save();
 
-			return flz_ui()->notice( 'Der Teilnehmer wurde aktiviert. Sie können das Fenster jetzt schließen!', 'success' );
+			return flzlib_ui()->notice( 'Der Teilnehmer wurde aktiviert. Sie können das Fenster jetzt schließen!', 'success' );
 		} else {
-			return flz_ui()->notice( 'Fehler bei der Aktivierung. Bitte Link nochmal testen oder Teilnehmer erneut registrieren.', 'error' );
+			return flzlib_ui()->notice( 'Fehler bei der Aktivierung. Bitte Link nochmal testen oder Teilnehmer erneut registrieren.', 'error' );
 		}
 	}
 

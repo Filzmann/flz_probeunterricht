@@ -1,9 +1,9 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-use flz_db_objects\FlzDbObject;
+use flzlib_db_objects\FlzlibDbObject;
 
-class FlzPuSetting extends FlzDbObject {
+class FlzPuSetting extends FlzlibDbObject {
 
 	public string $name;
 	public string $value;
@@ -26,7 +26,7 @@ class FlzPuSetting extends FlzDbObject {
 			'MaxTeilnehmerProSchule' => '8',
 			'MaxTeilnehmerGesamt' => '180',
 		);
-		flz_db_objects\FlzDbTransaction::run(
+		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ( $defaults ): void {
 				foreach ( $defaults as $name => $value ) {
 					if ( static::get_by_fields( array( 'name' => $name ) ) === null ) {

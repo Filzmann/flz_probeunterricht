@@ -4,10 +4,10 @@ defined( 'ABSPATH' ) || exit;
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-use flz_db_objects\FlzDbObject;
-use flz_db_objects\FlzDbObjectsException;
+use flzlib_db_objects\FlzlibDbObject;
+use flzlib_db_objects\FlzlibDbObjectsException;
 
-class FlzPuSchool extends FlzDbObject {
+class FlzPuSchool extends FlzlibDbObject {
 	const example_schools = [
 		'Adam Ries GS',
 		'Beatrix-Potter-GS',
@@ -93,7 +93,7 @@ class FlzPuSchool extends FlzDbObject {
 	protected static function afterCreate(): void {
 		//insert defaults
 		if ( FlzPuSchool::count_by() == 0 ) {
-			flz_db_objects\FlzDbTransaction::run(
+			flzlib_db_objects\FlzlibDbTransaction::run(
 				static function (): void {
 					foreach ( FlzPuSchool::example_schools as $example_school ) {
 						$school=new FlzPuSchool(array(

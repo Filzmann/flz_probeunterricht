@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
  */
 function flzpu_log_error(Throwable $error, string $context): void
 {
-	flz_db_objects\FlzDbObjectsException::log_error($error, 'flz_probeunterricht', $context);
+	flzlib_db_objects\FlzlibDbObjectsException::log_error($error, 'flz_probeunterricht', $context);
 }
 
 /**
@@ -24,9 +24,9 @@ function flzpu_render_admin_error(Throwable $error, string $context): void
 /**
  * Ergänzt eine technische Ursache um den fachlichen Probeunterrichts-Kontext.
  */
-function flzpu_operation_error(Throwable $error, string $operation): flz_db_objects\FlzDbObjectsException
+function flzpu_operation_error(Throwable $error, string $operation): flzlib_db_objects\FlzlibDbObjectsException
 {
-	return flz_db_objects\FlzDbObjectsException::operation(
+	return flzlib_db_objects\FlzlibDbObjectsException::operation(
 		$operation,
 		'Plugin flz_probeunterricht',
 		$error

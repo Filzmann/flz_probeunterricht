@@ -159,7 +159,7 @@ foreach (
 		"isset(\$_POST['confirm_school_csv_import'])",
 		'FlzPuCsvContract::parse_schools',
 		'FlzPuCsvContract::parse_participants',
-		'FlzDbTransaction::run',
+		'FlzlibDbTransaction::run',
 		'FlzCsvImportStage::store',
 		'FlzCsvImportStage::consume',
 		'flzpu_participant_csv_identity_key',

@@ -68,7 +68,7 @@ function wp_unslash( mixed $value ): mixed {
 	return $value;
 }
 
-function flz_ui(): FlzPuActivationTestUi {
+function flzlib_ui(): FlzPuActivationTestUi {
 	return new FlzPuActivationTestUi();
 }
 

@@ -1,6 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
-$flzpu_ui = flz_ui();
+$flzpu_ui = flzlib_ui();
 $flzpu_participant_sort_link = static function ( string $flzpu_label, string $flzpu_sort ) use ( $flzpu_ui, $flzpu_participant_orderby, $flzpu_participant_order, $flzpu_participant_base_args ): string {
 	return $flzpu_ui->admin_table_sort_link(
 		array(
@@ -172,26 +172,26 @@ $flzpu_new_participant->school = new FlzPuSchool( array() );
 <div class="wrap">
 	<h1>Teilnehmer bearbeiten (Anzeige: <?php echo esc_html( count( $flzpu_participants ) ); ?> / Gesamt: <?php echo esc_html( FlzPuParticipant::count_by() ); ?>)</h1>
 	<?php if ( ! empty( $flzpu_participant_csv_notice ) ) : ?>
-		<?php echo $flzpu_ui->notice( $flzpu_participant_csv_notice['message'], $flzpu_participant_csv_notice['type'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Notice. ?>
+		<?php echo wp_kses($flzpu_ui->notice( $flzpu_participant_csv_notice['message'], $flzpu_participant_csv_notice['type'] ), flzlib_ui_components_kses_allowed_html()); ?>
 	<?php endif; ?>
 	<p>
-		<?php echo $flzpu_ui->button_new( array( 'label' => 'Neuen Teilnehmer anlegen', 'attrs' => array( 'data-flz-ui-show-new-row' => 'flzpu-participant-new' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+		<?php echo wp_kses($flzpu_ui->button_new( array( 'label' => 'Neuen Teilnehmer anlegen', 'attrs' => array( 'data-flz-ui-show-new-row' => 'flzpu-participant-new' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
 	</p>
 
-		<?php echo $flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action', 'attrs' => array( 'id' => 'flzpu-participant-bulk-form' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
+		<?php echo wp_kses($flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action', 'attrs' => array( 'id' => 'flzpu-participant-bulk-form' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
 			<p>
-				<?php echo $flzpu_ui->button_save( array( 'label' => 'Markierte Vormerkungen bestätigen', 'type' => 'submit', 'confirm' => 'Alle markierten Vormerkungen jetzt bestätigen?', 'attrs' => array( 'name' => 'participant_bulk_action', 'value' => 'confirm' ), 'hide_label' => false ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Button. ?>
-				<?php echo $flzpu_ui->button_delete( array( 'label' => 'Markierte Vormerkungen freigeben', 'type' => 'submit', 'confirm' => 'Alle markierten Vormerkungen löschen und Plätze freigeben?', 'attrs' => array( 'name' => 'participant_bulk_action', 'value' => 'delete' ), 'hide_label' => false ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Button. ?>
+				<?php echo wp_kses($flzpu_ui->button_save( array( 'label' => 'Markierte Vormerkungen bestätigen', 'type' => 'submit', 'confirm' => 'Alle markierten Vormerkungen jetzt bestätigen?', 'attrs' => array( 'name' => 'participant_bulk_action', 'value' => 'confirm' ), 'hide_label' => false ) ), flzlib_ui_components_kses_allowed_html()); ?>
+				<?php echo wp_kses($flzpu_ui->button_delete( array( 'label' => 'Markierte Vormerkungen freigeben', 'type' => 'submit', 'confirm' => 'Alle markierten Vormerkungen löschen und Plätze freigeben?', 'attrs' => array( 'name' => 'participant_bulk_action', 'value' => 'delete' ), 'hide_label' => false ) ), flzlib_ui_components_kses_allowed_html()); ?>
 			</p>
-		<?php echo $flzpu_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
+		<?php echo wp_kses($flzpu_ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
 		<table class="widefat striped flz-ui-admin-table">
 		<thead>
 			<tr>
 				<th scope="col">Markieren</th>
-				<th><?php echo $flzpu_participant_sort_link( 'ID', 'id' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
+				<th><?php echo wp_kses($flzpu_participant_sort_link( 'ID', 'id' ), flzlib_ui_components_kses_allowed_html()); ?></th>
 				<th>
 					<div class="flz-ui-table-head">
-						<?php echo $flzpu_participant_sort_link( 'Name', 'name' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?>
+						<?php echo wp_kses($flzpu_participant_sort_link( 'Name', 'name' ), flzlib_ui_components_kses_allowed_html()); ?>
 						<form method="get" class="flz-ui-table-filter-form">
 							<input type="hidden" name="page" value="flzpu_participants" />
 							<input type="hidden" name="orderby" value="<?php echo esc_attr( $flzpu_participant_orderby ); ?>" />
@@ -205,15 +205,15 @@ $flzpu_new_participant->school = new FlzPuSchool( array() );
 							<?php if ( '' !== $flzpu_participant_status_filter ) : ?>
 								<input type="hidden" name="status_filter" value="<?php echo esc_attr( $flzpu_participant_status_filter ); ?>" />
 							<?php endif; ?>
-							<?php echo $flzpu_ui->input( 'text', array( 'name' => 'participant_search', 'label' => 'Teilnehmer nach Nachname filtern', 'value' => $flzpu_participant_search, 'placeholder' => 'Nachname' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-							<?php echo $flzpu_ui->button_filter( array( 'label' => 'Teilnehmer filtern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+							<?php echo wp_kses($flzpu_ui->input( 'text', array( 'name' => 'participant_search', 'label' => 'Teilnehmer nach Nachname filtern', 'value' => $flzpu_participant_search, 'placeholder' => 'Nachname' ) ), flzlib_ui_components_kses_allowed_html()); ?>
+							<?php echo wp_kses($flzpu_ui->button_filter( array( 'label' => 'Teilnehmer filtern' ) ), flzlib_ui_components_kses_allowed_html()); ?>
 						</form>
 					</div>
 				</th>
-					<th><?php echo $flzpu_participant_sort_link( 'Vorname', 'firstName' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
+					<th><?php echo wp_kses($flzpu_participant_sort_link( 'Vorname', 'firstName' ), flzlib_ui_components_kses_allowed_html()); ?></th>
 					<th>
 						<div class="flz-ui-table-head">
-							<?php echo $flzpu_participant_sort_link( 'Klasse', 'class' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?>
+							<?php echo wp_kses($flzpu_participant_sort_link( 'Klasse', 'class' ), flzlib_ui_components_kses_allowed_html()); ?>
 							<form method="get" class="flz-ui-table-filter-form">
 								<input type="hidden" name="page" value="flzpu_participants" />
 								<input type="hidden" name="orderby" value="<?php echo esc_attr( $flzpu_participant_orderby ); ?>" />
@@ -227,15 +227,15 @@ $flzpu_new_participant->school = new FlzPuSchool( array() );
 								<?php if ( '' !== $flzpu_participant_status_filter ) : ?>
 									<input type="hidden" name="status_filter" value="<?php echo esc_attr( $flzpu_participant_status_filter ); ?>" />
 								<?php endif; ?>
-								<?php echo $flzpu_ui->field( array( 'type' => 'select', 'name' => 'class_filter', 'label' => 'Klasse filtern', 'value' => $flzpu_participant_class_filter, 'options' => $flzpu_participant_class_options ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-								<?php echo $flzpu_ui->button_filter( array( 'label' => 'Klasse filtern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+								<?php echo wp_kses($flzpu_ui->field( array( 'type' => 'select', 'name' => 'class_filter', 'label' => 'Klasse filtern', 'value' => $flzpu_participant_class_filter, 'options' => $flzpu_participant_class_options ) ), flzlib_ui_components_kses_allowed_html()); ?>
+								<?php echo wp_kses($flzpu_ui->button_filter( array( 'label' => 'Klasse filtern' ) ), flzlib_ui_components_kses_allowed_html()); ?>
 							</form>
 						</div>
 					</th>
-					<th><?php echo $flzpu_participant_sort_link( 'Email Eltern', 'email' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
+					<th><?php echo wp_kses($flzpu_participant_sort_link( 'Email Eltern', 'email' ), flzlib_ui_components_kses_allowed_html()); ?></th>
 					<th>
 						<div class="flz-ui-table-head">
-							<?php echo $flzpu_participant_sort_link( 'Schule', 'school' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?>
+							<?php echo wp_kses($flzpu_participant_sort_link( 'Schule', 'school' ), flzlib_ui_components_kses_allowed_html()); ?>
 							<form method="get" class="flz-ui-table-filter-form">
 								<input type="hidden" name="page" value="flzpu_participants" />
 								<input type="hidden" name="orderby" value="<?php echo esc_attr( $flzpu_participant_orderby ); ?>" />
@@ -249,15 +249,15 @@ $flzpu_new_participant->school = new FlzPuSchool( array() );
 								<?php if ( '' !== $flzpu_participant_status_filter ) : ?>
 									<input type="hidden" name="status_filter" value="<?php echo esc_attr( $flzpu_participant_status_filter ); ?>" />
 								<?php endif; ?>
-								<?php echo $flzpu_ui->field( array( 'type' => 'select', 'name' => 'school_filter', 'label' => 'Schule filtern', 'value' => (string) $flzpu_participant_school_filter, 'options' => $flzpu_participant_school_filter_options ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-								<?php echo $flzpu_ui->button_filter( array( 'label' => 'Schule filtern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+								<?php echo wp_kses($flzpu_ui->field( array( 'type' => 'select', 'name' => 'school_filter', 'label' => 'Schule filtern', 'value' => (string) $flzpu_participant_school_filter, 'options' => $flzpu_participant_school_filter_options ) ), flzlib_ui_components_kses_allowed_html()); ?>
+								<?php echo wp_kses($flzpu_ui->button_filter( array( 'label' => 'Schule filtern' ) ), flzlib_ui_components_kses_allowed_html()); ?>
 							</form>
 						</div>
 					</th>
-					<th><?php echo $flzpu_participant_sort_link( 'Teilnahme Essen', 'lunch' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?></th>
+					<th><?php echo wp_kses($flzpu_participant_sort_link( 'Teilnahme Essen', 'lunch' ), flzlib_ui_components_kses_allowed_html()); ?></th>
 					<th>
 						<div class="flz-ui-table-head">
-							<?php echo $flzpu_participant_sort_link( 'Status', 'status' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped den Sortierlink. ?>
+							<?php echo wp_kses($flzpu_participant_sort_link( 'Status', 'status' ), flzlib_ui_components_kses_allowed_html()); ?>
 							<form method="get" class="flz-ui-table-filter-form">
 								<input type="hidden" name="page" value="flzpu_participants" />
 								<input type="hidden" name="orderby" value="<?php echo esc_attr( $flzpu_participant_orderby ); ?>" />
@@ -271,8 +271,8 @@ $flzpu_new_participant->school = new FlzPuSchool( array() );
 								<?php if ( $flzpu_participant_school_filter > 0 ) : ?>
 									<input type="hidden" name="school_filter" value="<?php echo esc_attr( (string) $flzpu_participant_school_filter ); ?>" />
 								<?php endif; ?>
-								<?php echo $flzpu_ui->field( array( 'type' => 'select', 'name' => 'status_filter', 'label' => 'Status filtern', 'value' => $flzpu_participant_status_filter, 'options' => $flzpu_participant_status_options ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-								<?php echo $flzpu_ui->button_filter( array( 'label' => 'Status filtern' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+								<?php echo wp_kses($flzpu_ui->field( array( 'type' => 'select', 'name' => 'status_filter', 'label' => 'Status filtern', 'value' => $flzpu_participant_status_filter, 'options' => $flzpu_participant_status_options ) ), flzlib_ui_components_kses_allowed_html()); ?>
+								<?php echo wp_kses($flzpu_ui->button_filter( array( 'label' => 'Status filtern' ) ), flzlib_ui_components_kses_allowed_html()); ?>
 							</form>
 						</div>
 					</th>
@@ -280,40 +280,40 @@ $flzpu_new_participant->school = new FlzPuSchool( array() );
 				</tr>
 			</thead>
 			<tbody>
-				<?php echo $flzpu_participant_row( $flzpu_new_participant ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile. ?>
+				<?php echo wp_kses($flzpu_participant_row( $flzpu_new_participant ), flzlib_ui_components_kses_allowed_html()); ?>
 				<?php foreach ( $flzpu_participants as $flzpu_participant ) : ?>
-					<?php echo $flzpu_participant_row( $flzpu_participant ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Tabellenzeile. ?>
+					<?php echo wp_kses($flzpu_participant_row( $flzpu_participant ), flzlib_ui_components_kses_allowed_html()); ?>
 				<?php endforeach; ?>
 			</tbody>
 		</table>
 		<?php if ( '' !== $flzpu_participant_search || '' !== $flzpu_participant_class_filter || $flzpu_participant_school_filter > 0 || '' !== $flzpu_participant_status_filter ) : ?>
 			<p>
-				<?php echo $flzpu_ui->button( array( 'href' => admin_url( 'admin.php?page=flzpu_participants' ), 'label' => 'Filter zurücksetzen', 'variant' => 'secondary' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
+				<?php echo wp_kses($flzpu_ui->button( array( 'href' => admin_url( 'admin.php?page=flzpu_participants' ), 'label' => 'Filter zurücksetzen', 'variant' => 'secondary' ) ), flzlib_ui_components_kses_allowed_html()); ?>
 			</p>
 		<?php endif; ?>
 		<?php
 		// phpcs:disable WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die CSV-Komponente inklusive URL und Labels.
 		echo '<div class="flz-ui-card-grid flz-ui-card-grid--two-columns flzpu-csv-grid">';
-		echo $flzpu_ui->csv_panel( array( 'title' => 'Teilnehmerliste CSV', 'description' => 'Vollständiger Snapshot ohne Aktivierungstoken. Die Datei wird zuerst geprüft und kann anschließend ohne erneute Auswahl importiert werden.', 'format' => 'Datensatz-ID; Nachname; Vorname; Klasse; E-Mail Eltern; Grundschule; Mittagessen; Status; Anmeldedatum; Bestätigt', 'format_description' => '<strong>Datensatz-ID</strong>: dauerhafte Kennung, bitte unverändert lassen. <strong>Mittagessen / Bestätigt</strong>: 1 = ja, 0 = nein. <strong>Status</strong>: pending oder active. <strong>Anmeldedatum</strong>: JJJJ-MM-TT HH:MM:SS. Neue unbestätigte Importe erhalten keinen Bestätigungslink und müssen bei Bedarf manuell bestätigt werden.', 'export' => array( 'href' => $flzpu_participant_csv_export_url, 'label' => 'Teilnehmerliste herunterladen' ), 'upload' => array( 'nonce' => 'flzpu_admin_action', 'file_name' => 'participants-csv', 'file_id' => 'participants-csv', 'button_label' => 'Teilnehmenden-CSV prüfen', 'submit_name' => 'submit_csv' ) ) );
+		echo wp_kses($flzpu_ui->csv_panel( array( 'title' => 'Teilnehmerliste CSV', 'description' => 'Vollständiger Snapshot ohne Aktivierungstoken. Die Datei wird zuerst geprüft und kann anschließend ohne erneute Auswahl importiert werden.', 'format' => 'Datensatz-ID; Nachname; Vorname; Klasse; E-Mail Eltern; Grundschule; Mittagessen; Status; Anmeldedatum; Bestätigt', 'format_description' => '<strong>Datensatz-ID</strong>: dauerhafte Kennung, bitte unverändert lassen. <strong>Mittagessen / Bestätigt</strong>: 1 = ja, 0 = nein. <strong>Status</strong>: pending oder active. <strong>Anmeldedatum</strong>: JJJJ-MM-TT HH:MM:SS. Neue unbestätigte Importe erhalten keinen Bestätigungslink und müssen bei Bedarf manuell bestätigt werden.', 'export' => array( 'href' => $flzpu_participant_csv_export_url, 'label' => 'Teilnehmerliste herunterladen' ), 'upload' => array( 'nonce' => 'flzpu_admin_action', 'file_name' => 'participants-csv', 'file_id' => 'participants-csv', 'button_label' => 'Teilnehmenden-CSV prüfen', 'submit_name' => 'submit_csv' ) ) ), flzlib_ui_components_kses_allowed_html());
 		if ( $flzpu_participant_csv_stage_ready ) {
-			echo $flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action', 'hidden' => array( 'confirm_participant_csv_import' => '1' ) ) );
+			echo wp_kses($flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action', 'hidden' => array( 'confirm_participant_csv_import' => '1' ) ) ), flzlib_ui_components_kses_allowed_html());
 			if ( ! empty( $flzpu_participant_csv_notice['missing_participants'] ) && is_array( $flzpu_participant_csv_notice['missing_participants'] ) ) {
 				echo '<fieldset class="flzpu-participant-csv-deletions"><legend>Nicht in der CSV enthaltene Teilnehmende endgültig löschen</legend><p>Wählen Sie jede Person einzeln aus. Nicht ausgewählte Teilnehmende bleiben erhalten.</p>';
 				foreach ( $flzpu_participant_csv_notice['missing_participants'] as $flzpu_missing_participant ) {
-					echo $flzpu_ui->field( array( 'type' => 'checkbox', 'name' => 'delete_missing_participants[]', 'checkbox_value' => (string) $flzpu_missing_participant['id'], 'label' => (string) $flzpu_missing_participant['label'] . ': endgültig löschen.' ) );
+					echo wp_kses($flzpu_ui->field( array( 'type' => 'checkbox', 'name' => 'delete_missing_participants[]', 'checkbox_value' => (string) $flzpu_missing_participant['id'], 'label' => (string) $flzpu_missing_participant['label'] . ': endgültig löschen.' ) ), flzlib_ui_components_kses_allowed_html());
 				}
 				echo '</fieldset>';
 			}
-			echo $flzpu_ui->button_save( array( 'label' => 'Geprüfte Teilnehmenden-CSV jetzt importieren', 'hide_label' => false, 'confirm' => 'Die geprüfte Teilnehmenden-CSV jetzt importieren? Gewählte Löschoptionen entfernen Teilnehmende endgültig.' ) );
-			echo $flzpu_ui->form_end();
+			echo wp_kses($flzpu_ui->button_save( array( 'label' => 'Geprüfte Teilnehmenden-CSV jetzt importieren', 'hide_label' => false, 'confirm' => 'Die geprüfte Teilnehmenden-CSV jetzt importieren? Gewählte Löschoptionen entfernen Teilnehmende endgültig.' ) ), flzlib_ui_components_kses_allowed_html());
+			echo wp_kses($flzpu_ui->form_end(), flzlib_ui_components_kses_allowed_html());
 		}
 		echo '</div>';
 		// phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
 		?>
 
 		<h2>Teilnehmerliste löschen und verfügbare Plätze zurücksetzen</h2>
-		<?php echo $flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formular. ?>
-			<?php echo $flzpu_ui->input( 'number', array( 'name' => 'available_seats', 'label' => 'Neue Anzahl der verfügbaren Plätze für alle Schulen', 'value' => (int) FlzPuSetting::get_value_by_name( 'MaxTeilnehmerProSchule' ), 'min' => 0, 'required' => true ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-			<?php echo $flzpu_ui->button_reset( array( 'label' => 'Teilnehmerliste leeren', 'confirm' => 'Sind Sie sicher, dass Sie alle Teilnehmer löschen und die verfügbaren Plätze zurücksetzen wollen?', 'attrs' => array( 'name' => 'reset_participants' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped die Komponente. ?>
-		<?php echo $flzpu_ui->form_end(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer escaped das Formularende. ?>
+		<?php echo wp_kses($flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action' ) ), flzlib_ui_components_kses_allowed_html()); ?>
+			<?php echo wp_kses($flzpu_ui->input( 'number', array( 'name' => 'available_seats', 'label' => 'Neue Anzahl der verfügbaren Plätze für alle Schulen', 'value' => (int) FlzPuSetting::get_value_by_name( 'MaxTeilnehmerProSchule' ), 'min' => 0, 'required' => true ) ), flzlib_ui_components_kses_allowed_html()); ?>
+			<?php echo wp_kses($flzpu_ui->button_reset( array( 'label' => 'Teilnehmerliste leeren', 'confirm' => 'Sind Sie sicher, dass Sie alle Teilnehmer löschen und die verfügbaren Plätze zurücksetzen wollen?', 'attrs' => array( 'name' => 'reset_participants' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
+		<?php echo wp_kses($flzpu_ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
 </div>

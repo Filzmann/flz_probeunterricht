@@ -76,7 +76,7 @@ final class FlzPuSchemaMigrator
 			throw new RuntimeException('Das Legacy-Schema des Probeunterrichts ist unvollständig; die Migration wurde abgebrochen.');
 		}
 
-		flz_db_objects\FlzDbTransaction::run(
+		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($legacy): void {
 				self::migrate_settings($legacy['settings']);
 				self::migrate_schools($legacy['schools']);

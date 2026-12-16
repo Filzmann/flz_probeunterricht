@@ -80,12 +80,12 @@ function flzpu_participants_page_content(): void
 	$flzpu_participants = FlzPuParticipant::get_all_by(order_by: 'name');
 	$flzpu_schools = FlzPuSchool::get_all_by(order_by: 'name');
 
-	$flzpu_participant_search = flz_ui_admin_filter_text('participant_search');
-	$flzpu_participant_class_filter = flz_ui_admin_filter_text('class_filter');
+	$flzpu_participant_search = flzlib_ui_admin_filter_text('participant_search');
+	$flzpu_participant_class_filter = flzlib_ui_admin_filter_text('class_filter');
 	$flzpu_participant_school_filter = isset($_GET['school_filter']) ? absint(wp_unslash($_GET['school_filter'])) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 	$flzpu_participant_status_filter = isset($_GET['status_filter']) ? sanitize_key(wp_unslash($_GET['status_filter'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
-	$flzpu_participant_orderby = flz_ui_admin_orderby(array('id', 'name', 'firstName', 'class', 'email', 'school', 'lunch', 'status'), 'name');
-	$flzpu_participant_order = flz_ui_admin_order();
+	$flzpu_participant_orderby = flzlib_ui_admin_orderby(array('id', 'name', 'firstName', 'class', 'email', 'school', 'lunch', 'status'), 'name');
+	$flzpu_participant_order = flzlib_ui_admin_order();
 
 	$flzpu_participant_base_args = array('page' => 'flzpu_participants');
 	if ($flzpu_participant_search !== '') {
@@ -148,7 +148,7 @@ function flzpu_export_participants_csv(): void
 
 	try {
 		$participants = FlzPuParticipant::get_all_by(order_by: 'name');
-		flz_db_objects_send_csv_download(
+		flzlib_db_objects_send_csv_download(
 			FlzPuCsvContract::participant_header(),
 			FlzPuCsvContract::export_participants($participants),
 			'probeunterricht.csv'
@@ -169,7 +169,7 @@ function flzpu_process_participants_csv_file(): ?array
 			return null;
 		}
 		if ($is_import) {
-			$rows = FlzPuCsvContract::parse_participants(flz_db_objects_read_uploaded_csv('participants-csv', 'Importieren der Teilnehmenden-CSV-Datei', false));
+			$rows = FlzPuCsvContract::parse_participants(flzlib_db_objects_read_uploaded_csv('participants-csv', 'Importieren der Teilnehmenden-CSV-Datei', false));
 			$plan = flzpu_plan_participant_csv_import($rows);
 			$proof = flzpu_participant_csv_proof_hash($rows);
 			FlzCsvImportStage::store('flzpu:participants', get_current_user_id(), $rows, $proof, 15 * MINUTE_IN_SECONDS);
@@ -197,7 +197,7 @@ function flzpu_process_participants_csv_file(): ?array
 		$plan = flzpu_plan_participant_csv_import($rows);
 		$delete_missing_participant_ids = flzpu_requested_participant_csv_deletions($plan);
 
-		flz_db_objects\FlzDbTransaction::run(
+		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($plan, $proof, $rows, $delete_missing_participant_ids): void {
 				$maximum = FlzPuSetting::lock_capacity_limit();
 				if (!hash_equals($proof, flzpu_participant_csv_proof_hash($rows))) {
@@ -525,9 +525,9 @@ function flzpu_sort_participants(array &$participants, string $participant_order
 				'status'    => array((string) $left->status, (string) $right->status),
 			);
 
-			$result = flz_ui_admin_compare($values[$participant_orderby][0], $values[$participant_orderby][1], $participant_order);
+			$result = flzlib_ui_admin_compare($values[$participant_orderby][0], $values[$participant_orderby][1], $participant_order);
 			if (0 === $result) {
-				return flz_ui_admin_compare((string) $left->name, (string) $right->name, 'asc');
+				return flzlib_ui_admin_compare((string) $left->name, (string) $right->name, 'asc');
 			}
 
 			return $result;

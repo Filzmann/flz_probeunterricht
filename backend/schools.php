@@ -31,7 +31,7 @@ function flzpu_schools_page_content(): void
 			$school_id = isset($_POST['school_id']) && $_POST['school_id'] !== ''
 				? absint(wp_unslash($_POST['school_id']))
 				: null;
-			flz_db_objects\FlzDbTransaction::run(
+			flzlib_db_objects\FlzlibDbTransaction::run(
 				static function () use ($school_id, $name, $capacity): void {
 					FlzPuSetting::lock_capacity_limit();
 					$flzpu_school = $school_id
@@ -56,7 +56,7 @@ function flzpu_schools_page_content(): void
 
 	if (isset($_POST['school_delete'])) {
 		$school_id = absint(wp_unslash($_POST['school_delete']));
-		flz_db_objects\FlzDbTransaction::run(
+		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($school_id): void {
 				FlzPuSetting::lock_capacity_limit();
 				$flzpu_school = FlzPuSchool::get_by_id_for_update($school_id);
@@ -77,9 +77,9 @@ function flzpu_schools_page_content(): void
 		admin_url('admin-post.php?action=flzpu_export_schools_csv'),
 		'flzpu_export_schools_csv'
 	);
-	$flzpu_school_search = flz_ui_admin_filter_text('school_search');
-	$flzpu_school_orderby = flz_ui_admin_orderby(array('name', 'capacity'), 'name');
-	$flzpu_school_order = flz_ui_admin_order();
+	$flzpu_school_search = flzlib_ui_admin_filter_text('school_search');
+	$flzpu_school_orderby = flzlib_ui_admin_orderby(array('name', 'capacity'), 'name');
+	$flzpu_school_order = flzlib_ui_admin_order();
 	$flzpu_school_base_args = array('page' => 'flzpu_schools');
 	if ($flzpu_school_search !== '') {
 		$flzpu_school_base_args['school_search'] = $flzpu_school_search;
@@ -101,9 +101,9 @@ function flzpu_schools_page_content(): void
 				'capacity' => array((int) $left->capacity, (int) $right->capacity),
 			);
 
-			$result = flz_ui_admin_compare($values[$flzpu_school_orderby][0], $values[$flzpu_school_orderby][1], $flzpu_school_order);
+			$result = flzlib_ui_admin_compare($values[$flzpu_school_orderby][0], $values[$flzpu_school_orderby][1], $flzpu_school_order);
 			if (0 === $result) {
-				return flz_ui_admin_compare((string) $left->name, (string) $right->name, 'asc');
+				return flzlib_ui_admin_compare((string) $left->name, (string) $right->name, 'asc');
 			}
 
 			return $result;
@@ -122,7 +122,7 @@ function flzpu_export_schools_csv(): void
 
 	try {
 		$schools = FlzPuSchool::get_all_by(order_by: 'name');
-		flz_db_objects_send_csv_download(
+		flzlib_db_objects_send_csv_download(
 			FlzPuCsvContract::school_header(),
 			FlzPuCsvContract::export_schools($schools),
 			'schools.csv'
@@ -145,7 +145,7 @@ function flzpu_process_schools_csv_file(): ?array
 
 		if ($is_import) {
 			$school_rows = FlzPuCsvContract::parse_schools(
-				flz_db_objects_read_uploaded_csv('schools-csv', 'Importieren der Grundschul-CSV-Datei', false)
+				flzlib_db_objects_read_uploaded_csv('schools-csv', 'Importieren der Grundschul-CSV-Datei', false)
 			);
 			$plan = flzpu_plan_school_csv_import($school_rows);
 			$proof = flzpu_school_csv_proof_hash($school_rows);
@@ -164,7 +164,7 @@ function flzpu_process_schools_csv_file(): ?array
 		$school_rows = $stage['rows'];
 		$proof = $stage['proof'];
 		$plan = flzpu_plan_school_csv_import($school_rows);
-		flz_db_objects\FlzDbTransaction::run(
+		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($plan, $proof, $school_rows): void {
 				FlzPuSetting::lock_capacity_limit();
 				if (!hash_equals($proof, flzpu_school_csv_proof_hash($school_rows))) {
