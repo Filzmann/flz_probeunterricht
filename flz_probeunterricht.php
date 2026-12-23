@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/lib/loader.php';
 
 const FLZPU_VERSION = '1.1.7';
-const FLZPU_DB_VERSION = '2.3.0';
+const FLZPU_DB_VERSION = '2.4.0';
 const FLZPU_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZPU_MIN_UI_COMPONENTS_VERSION = '0.1.11';
 
@@ -49,9 +49,9 @@ function flzpu_bootstrap(): bool {
 	}
 
 	require_once plugin_dir_path( __FILE__ ) . 'error-handling.php';
-	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzPuSchool.php';
-	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzPuParticipant.php';
-	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzPuSetting.php';
+	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzpuSchool.php';
+	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzpuParticipant.php';
+	require_once plugin_dir_path( __FILE__ ) . 'classes/FlzpuSetting.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-flz-pu-registration-service.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-flz-pu-schema-migrator.php';
 	require_once plugin_dir_path( __FILE__ ) . 'includes/class-flz-pu-csv-contract.php';
@@ -61,7 +61,7 @@ function flzpu_bootstrap(): bool {
 	require_once plugin_dir_path( __FILE__ ) . 'activate-deactivate.php';
 	require_once plugin_dir_path( __FILE__ ) . 'backend/backend.php';
 	require_once plugin_dir_path( __FILE__ ) . 'frontend.php';
-	FlzPuSchemaMigrator::maybe_upgrade();
+	FlzpuSchemaMigrator::maybe_upgrade();
 	$loaded = true;
 
 	return true;

@@ -4,12 +4,12 @@ defined( 'ABSPATH' ) || exit;
 // Exception-Texte sind interne Logdaten; HTML-Escaping erfolgt erst an der UI-Grenze.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-class FlzPuParticipant extends FlzPerson{
+class FlzpuParticipant extends FlzlibPerson{
 	
 	public int|null $id;
 	public string|null $class;
 	public bool|null $lunch;
-	public FlzPuSchool|null $school;
+	public FlzpuSchool|null $school;
 	public string|null $status;
 	public string|null $activationExpiration;
 	public string|null $activationToken;
@@ -104,7 +104,7 @@ class FlzPuParticipant extends FlzPerson{
 	}
 
 	public static function reset( int $new_available_seats = 8 ): void {
-		FlzPuRegistrationService::reset($new_available_seats);
+		FlzpuRegistrationService::reset($new_available_seats);
 	}
 
 	public function generate_activation_link(): string {

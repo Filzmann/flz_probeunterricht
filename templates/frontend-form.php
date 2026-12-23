@@ -27,9 +27,9 @@ if ( ! empty( $flzpu_schools ) ) {
         }
     }
 
-	    if ($flzpu_max_reached) echo esc_html( 'Die maximale Teilnehmerzahl von ' . FlzPuSetting::get_value_by_name( 'MaxTeilnehmerGesamt' ) . ' ist erreicht. Derzeit sind keine weiteren Anmeldungen möglich.' );
+	    if ($flzpu_max_reached) echo esc_html( 'Die maximale Teilnehmerzahl von ' . FlzpuSetting::get_value_by_name( 'MaxTeilnehmerGesamt' ) . ' ist erreicht. Derzeit sind keine weiteren Anmeldungen möglich.' );
     ?>
 
 	<?php echo wp_kses($flzpu_ui->button( array( 'label' => 'Anmeldung absenden', 'variant' => 'primary', 'type' => 'submit', 'icon' => 'check', 'icon_alt' => 'Anmeldung absenden', 'attrs' => $flzpu_disabled_attrs ) ), flzlib_ui_components_kses_allowed_html()); ?>
 <?php echo wp_kses($flzpu_ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
-<p>Es gibt aktuell <?php echo esc_html( FlzPuParticipant::count_by() ); ?> von maximal <?php echo esc_html( FlzPuSetting::get_value_by_name( 'MaxTeilnehmerGesamt' ) ); ?> registrierte bzw. vorgemerkte Teilnehmer:innen.</p>
+<p>Es gibt aktuell <?php echo esc_html( FlzpuParticipant::count_by() ); ?> von maximal <?php echo esc_html( FlzpuSetting::get_value_by_name( 'MaxTeilnehmerGesamt' ) ); ?> registrierte bzw. vorgemerkte Teilnehmer:innen.</p>

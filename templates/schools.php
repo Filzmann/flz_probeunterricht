@@ -13,7 +13,7 @@ $flzpu_school_sort_link = static function ( string $flzpu_label, string $flzpu_s
 	);
 };
 
-$flzpu_school_row = static function ( FlzPuSchool $flzpu_school ) use ( $flzpu_ui ): string {
+$flzpu_school_row = static function ( FlzpuSchool $flzpu_school ) use ( $flzpu_ui ): string {
 	$flzpu_is_new = empty( $flzpu_school->id );
 	$flzpu_row_id = $flzpu_is_new ? 'flzpu-school-new' : 'flzpu-school-' . (int) $flzpu_school->id;
 	$flzpu_delete_action = '';
@@ -101,7 +101,7 @@ $flzpu_school_row = static function ( FlzPuSchool $flzpu_school ) use ( $flzpu_u
 			</tr>
 		</thead>
 		<tbody>
-			<?php echo wp_kses($flzpu_school_row( new FlzPuSchool( array() ) ), flzlib_ui_components_kses_allowed_html()); ?>
+			<?php echo wp_kses($flzpu_school_row( new FlzpuSchool( array() ) ), flzlib_ui_components_kses_allowed_html()); ?>
 			<?php foreach ( $flzpu_schools as $flzpu_school ) : ?>
 				<?php echo wp_kses($flzpu_school_row( $flzpu_school ), flzlib_ui_components_kses_allowed_html()); ?>
 			<?php endforeach; ?>

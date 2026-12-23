@@ -26,31 +26,31 @@ if (!is_file($contract_file)) {
 }
 require_once $contract_file;
 
-$schools = FlzPuCsvContract::parse_schools(array(
-	FlzPuCsvContract::school_header(),
+$schools = FlzpuCsvContract::parse_schools(array(
+	FlzpuCsvContract::school_header(),
 	array('550e8400-e29b-41d4-a716-446655440000', 'Beispiel-Grundschule', '12'),
 ));
 if (12 !== $schools[0]['capacity']) {
 	throw new RuntimeException('Die Schulkapazität geht im CSV-Roundtrip verloren.');
 }
 if ('550e8400-e29b-41d4-a716-446655440000' !== $schools[0]['record_uuid']) { throw new RuntimeException('Die Schul-ID geht verloren.'); }
-$old_schools = FlzPuCsvContract::parse_schools(array(array('Schule', 'Kapazität'), array('Beispiel-Grundschule', '12')));
+$old_schools = FlzpuCsvContract::parse_schools(array(array('Schule', 'Kapazität'), array('Beispiel-Grundschule', '12')));
 if ('' !== $old_schools[0]['record_uuid']) { throw new RuntimeException('Die alte Schul-CSV wird nicht kompatibel gelesen.'); }
 try {
-	FlzPuCsvContract::parse_schools(array(FlzPuCsvContract::school_header(), array('ungueltig', 'Schule', '12')));
+	FlzpuCsvContract::parse_schools(array(FlzpuCsvContract::school_header(), array('ungueltig', 'Schule', '12')));
 	throw new RuntimeException('Eine ungültige ID wurde akzeptiert.');
 } catch (UnexpectedValueException $error) {
 	if (!str_contains($error->getMessage(), 'Datensatz-ID')) { throw $error; }
 }
 try {
-	FlzPuCsvContract::parse_schools(array(FlzPuCsvContract::school_header(), array('550e8400-e29b-41d4-a716-446655440000', 'Schule A', '12'), array('550e8400-e29b-41d4-a716-446655440000', 'Schule B', '12')));
+	FlzpuCsvContract::parse_schools(array(FlzpuCsvContract::school_header(), array('550e8400-e29b-41d4-a716-446655440000', 'Schule A', '12'), array('550e8400-e29b-41d4-a716-446655440000', 'Schule B', '12')));
 	throw new RuntimeException('Eine doppelte ID wurde akzeptiert.');
 } catch (UnexpectedValueException $error) {
 	if (!str_contains($error->getMessage(), 'doppelt')) { throw $error; }
 }
 
-$participants = FlzPuCsvContract::parse_participants(array(
-	FlzPuCsvContract::participant_header(),
+$participants = FlzpuCsvContract::parse_participants(array(
+	FlzpuCsvContract::participant_header(),
 	array(
 		'550e8400-e29b-41d4-a716-446655440001',
 		'Beispiel',
@@ -71,18 +71,18 @@ if (false !== ($participants[0]['isConfirmed'] ?? null)) {
 	throw new RuntimeException('Eine unbestätigte Anmeldung wird beim CSV-Import nicht als unbestätigt erhalten.');
 }
 $confirmed_row = array('550e8400-e29b-41d4-a716-446655440001', 'Beispiel', 'Mia', '6a', 'mia@example.test', 'Beispiel-Grundschule', '1', 'active', '2026-08-01 10:00:00', '1');
-if (true !== FlzPuCsvContract::parse_participants(array(FlzPuCsvContract::participant_header(), $confirmed_row))[0]['isConfirmed']) {
+if (true !== FlzpuCsvContract::parse_participants(array(FlzpuCsvContract::participant_header(), $confirmed_row))[0]['isConfirmed']) {
 	throw new RuntimeException('Eine bestätigte Anmeldung verliert ihren Bestätigungszustand.');
 }
 $invalid_confirmation = $confirmed_row;
 $invalid_confirmation[9] = 'vielleicht';
 try {
-	FlzPuCsvContract::parse_participants(array(FlzPuCsvContract::participant_header(), $invalid_confirmation));
+	FlzpuCsvContract::parse_participants(array(FlzpuCsvContract::participant_header(), $invalid_confirmation));
 	throw new RuntimeException('Ein ungültiger Bestätigungswert wurde akzeptiert.');
 } catch (UnexpectedValueException $error) {
 	if (!str_contains($error->getMessage(), 'Bestätigt')) { throw $error; }
 }
-$old_participant = FlzPuCsvContract::parse_participants(array(
+$old_participant = FlzpuCsvContract::parse_participants(array(
 	array('Nachname', 'Vorname', 'Klasse', 'E-Mail Eltern', 'Grundschule', 'Mittagessen', 'Status', 'Anmeldedatum'),
 	array('Beispiel', 'Mia', '6a', 'mia@example.test', 'Beispiel-Grundschule', '1', 'active', '2026-08-01 10:00:00'),
 ));
@@ -90,19 +90,19 @@ if (!array_key_exists('isConfirmed', $old_participant[0]) || null !== $old_parti
 	throw new RuntimeException('Ein altes CSV ohne Bestätigungsinformation muss den Zustand als unbekannt kennzeichnen.');
 }
 $previous_uuid_row = array_slice($confirmed_row, 0, -1);
-$previous_uuid = FlzPuCsvContract::parse_participants(array(array_slice(FlzPuCsvContract::participant_header(), 0, -1), $previous_uuid_row));
+$previous_uuid = FlzpuCsvContract::parse_participants(array(array_slice(FlzpuCsvContract::participant_header(), 0, -1), $previous_uuid_row));
 if ($previous_uuid[0]['record_uuid'] !== $confirmed_row[0] || null !== $previous_uuid[0]['isConfirmed']) {
 	throw new RuntimeException('Eine UUID-CSV ohne Bestätigungsfeld wird nicht kompatibel gelesen.');
 }
 $versioned_header = array('format_version', 'record_type', 'last_name', 'first_name', 'class', 'email', 'school_name', 'lunch', 'status', 'created_at');
 $versioned_row = array('flz_probeunterricht_v1', 'participant', 'Beispiel', 'Mia', '6a', 'mia@example.test', 'Beispiel-Grundschule', '1', 'pending', '2026-08-01 10:00:00');
-if (null !== FlzPuCsvContract::parse_participants(array($versioned_header, $versioned_row))[0]['isConfirmed']) {
+if (null !== FlzpuCsvContract::parse_participants(array($versioned_header, $versioned_row))[0]['isConfirmed']) {
 	throw new RuntimeException('Ein versionierter Altimport erfindet einen Bestätigungszustand.');
 }
 $old_confirm_header = array('Nachname', 'Vorname', 'Klasse', 'E-Mail Eltern', 'Grundschule', 'Mittagessen', 'isConfirmed', 'Status', 'Anmeldedatum');
 foreach (array('ja' => true, 'Nein' => false, 'TRUE' => true, 'false' => false, '1' => true, '0' => false) as $value => $expected) {
 	$row = array('Beispiel', 'Mia', '6a', 'mia@example.test', 'Beispiel-Grundschule', '1', (string) $value, 'active', '2026-08-01 10:00:00');
-	if ($expected !== FlzPuCsvContract::parse_participants(array($old_confirm_header, $row))[0]['isConfirmed']) {
+	if ($expected !== FlzpuCsvContract::parse_participants(array($old_confirm_header, $row))[0]['isConfirmed']) {
 		throw new RuntimeException('Ein historischer Bestätigungswert wurde nicht korrekt erkannt: ' . $value);
 	}
 }
@@ -110,41 +110,41 @@ $versioned_with_confirmation = $versioned_header;
 $versioned_with_confirmation[] = 'is_confirmed';
 $versioned_confirm_row = $versioned_row;
 $versioned_confirm_row[] = '0';
-if (false !== FlzPuCsvContract::parse_participants(array($versioned_with_confirmation, $versioned_confirm_row))[0]['isConfirmed']) {
+if (false !== FlzpuCsvContract::parse_participants(array($versioned_with_confirmation, $versioned_confirm_row))[0]['isConfirmed']) {
 	throw new RuntimeException('Die Bestätigungsspalte des versionierten Altformats ging verloren.');
 }
 $duplicate_header = $old_confirm_header;
 $duplicate_header[] = 'Bestätigt';
 try {
-	FlzPuCsvContract::parse_participants(array($duplicate_header, array_merge($row, array('1'))));
+	FlzpuCsvContract::parse_participants(array($duplicate_header, array_merge($row, array('1'))));
 	throw new RuntimeException('Mehrdeutige Bestätigungsspalten wurden akzeptiert.');
 } catch (UnexpectedValueException $error) {
 	if (!str_contains($error->getMessage(), 'Bestätigungs')) { throw $error; }
 }
 
 $invalid = array(
-	FlzPuCsvContract::participant_header(),
+	FlzpuCsvContract::participant_header(),
 	array('550e8400-e29b-41d4-a716-446655440001', 'Beispiel', 'Mia', '6a', 'keine-mail', 'Schule', '0', 'pending', '2026-08-01 10:00:00', '0'),
 );
 try {
-	FlzPuCsvContract::parse_participants($invalid);
+	FlzpuCsvContract::parse_participants($invalid);
 	throw new RuntimeException('Eine ungültige Eltern-E-Mail wurde akzeptiert.');
 } catch (UnexpectedValueException $error) {
 	// Erwarteter Deny-Fall.
 }
 
 $cancelled = array(
-	FlzPuCsvContract::participant_header(),
+	FlzpuCsvContract::participant_header(),
 	array('550e8400-e29b-41d4-a716-446655440001', 'Beispiel', 'Mia', '6a', 'mia@example.test', 'Schule', '0', 'cancelled', '2026-08-01 10:00:00', '0'),
 );
 try {
-	FlzPuCsvContract::parse_participants($cancelled);
+	FlzpuCsvContract::parse_participants($cancelled);
 	throw new RuntimeException('Ein stornierter Datensatz mit weiterhin belegtem Platz wurde akzeptiert.');
 } catch (UnexpectedValueException $error) {
 	// Erwarteter Deny-Fall; Stornierung erfolgt durch Löschung und Platzfreigabe.
 }
 
-if (in_array('activation_token', FlzPuCsvContract::participant_header(), true)) {
+if (in_array('activation_token', FlzpuCsvContract::participant_header(), true)) {
 	throw new RuntimeException('Der CSV-Vertrag exportiert Aktivierungstoken.');
 }
 
@@ -157,11 +157,11 @@ foreach (
 	array(
 		"isset(\$_POST['confirm_participant_csv_import'])",
 		"isset(\$_POST['confirm_school_csv_import'])",
-		'FlzPuCsvContract::parse_schools',
-		'FlzPuCsvContract::parse_participants',
+		'FlzpuCsvContract::parse_schools',
+		'FlzpuCsvContract::parse_participants',
 		'FlzlibDbTransaction::run',
-		'FlzCsvImportStage::store',
-		'FlzCsvImportStage::consume',
+		'FlzlibCsvImportStage::store',
+		'FlzlibCsvImportStage::consume',
 		'flzpu_participant_csv_identity_key',
 		'flzpu_requested_participant_csv_deletions',
 		'flzpu_validate_participant_csv_capacity',

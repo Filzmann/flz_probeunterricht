@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 use flzlib_db_objects\FlzlibDbObject;
 use flzlib_db_objects\FlzlibDbObjectsException;
 
-class FlzPuSchool extends FlzlibDbObject {
+class FlzpuSchool extends FlzlibDbObject {
 	const example_schools = [
 		'Adam Ries GS',
 		'Beatrix-Potter-GS',
@@ -92,11 +92,11 @@ class FlzPuSchool extends FlzlibDbObject {
 
 	protected static function afterCreate(): void {
 		//insert defaults
-		if ( FlzPuSchool::count_by() == 0 ) {
+		if ( FlzpuSchool::count_by() == 0 ) {
 			flzlib_db_objects\FlzlibDbTransaction::run(
 				static function (): void {
-					foreach ( FlzPuSchool::example_schools as $example_school ) {
-						$school=new FlzPuSchool(array(
+					foreach ( FlzpuSchool::example_schools as $example_school ) {
+						$school=new FlzpuSchool(array(
 							'name'     => $example_school,
 							'available_seats' => 8,
 							'capacity' => 8,

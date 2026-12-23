@@ -20,24 +20,24 @@ function flzpu_participants_page_content(): void
 {
 	flzpu_assert_admin_request();
 	$flzpu_participant_csv_notice = flzpu_process_participants_csv_file();
-	$flzpu_participant_csv_stage_ready = FlzCsvImportStage::exists('flzpu:participants', get_current_user_id());
+	$flzpu_participant_csv_stage_ready = FlzlibCsvImportStage::exists('flzpu:participants', get_current_user_id());
 
 	if (isset($_POST['reset_participants'])) {
 		$new_available_seats = isset($_POST['available_seats']) ? intval(wp_unslash($_POST['available_seats'])) : 0;
-		FlzPuRegistrationService::reset($new_available_seats);
+		FlzpuRegistrationService::reset($new_available_seats);
 	}
 
 	if (isset($_POST['participant_delete'])) {
-		$flzpu_participant = FlzPuParticipant::get_by_id(absint(wp_unslash($_POST['participant_delete'])));
-		if (!$flzpu_participant instanceof FlzPuParticipant) {
+		$flzpu_participant = FlzpuParticipant::get_by_id(absint(wp_unslash($_POST['participant_delete'])));
+		if (!$flzpu_participant instanceof FlzpuParticipant) {
 			throw new UnexpectedValueException('Der zu löschende Teilnehmer wurde nicht gefunden.');
 		}
-		FlzPuRegistrationService::delete($flzpu_participant);
+		FlzpuRegistrationService::delete($flzpu_participant);
 	}
 
 	if (isset($_POST['participant_confirm'])) {
-		$flzpu_participant = FlzPuParticipant::get_by_id(absint(wp_unslash($_POST['participant_confirm'])));
-		if (!$flzpu_participant instanceof FlzPuParticipant || $flzpu_participant->isConfirmed) {
+		$flzpu_participant = FlzpuParticipant::get_by_id(absint(wp_unslash($_POST['participant_confirm'])));
+		if (!$flzpu_participant instanceof FlzpuParticipant || $flzpu_participant->isConfirmed) {
 			throw new UnexpectedValueException('Die zu bestätigende Vormerkung wurde nicht gefunden.');
 		}
 		$flzpu_participant->isConfirmed = true;
@@ -52,8 +52,8 @@ function flzpu_participants_page_content(): void
 		$action = sanitize_key(wp_unslash($_POST['participant_bulk_action']));
 		$ids = isset($_POST['participant_bulk_ids']) && is_array($_POST['participant_bulk_ids']) ? array_unique(array_map('absint', wp_unslash($_POST['participant_bulk_ids']))) : array();
 		foreach (array_filter($ids) as $participant_id) {
-			$flzpu_participant = FlzPuParticipant::get_by_id($participant_id);
-			if (!$flzpu_participant instanceof FlzPuParticipant || $flzpu_participant->isConfirmed) {
+			$flzpu_participant = FlzpuParticipant::get_by_id($participant_id);
+			if (!$flzpu_participant instanceof FlzpuParticipant || $flzpu_participant->isConfirmed) {
 				continue;
 			}
 			if ('confirm' === $action) {
@@ -64,7 +64,7 @@ function flzpu_participants_page_content(): void
 				$flzpu_participant->updated_at = current_time('mysql');
 				$flzpu_participant->save();
 			} elseif ('delete' === $action) {
-				FlzPuRegistrationService::delete($flzpu_participant);
+				FlzpuRegistrationService::delete($flzpu_participant);
 			}
 		}
 	}
@@ -77,8 +77,8 @@ function flzpu_participants_page_content(): void
 		flzpu_save_participant_from_post($participant_save_post);
 	}
 
-	$flzpu_participants = FlzPuParticipant::get_all_by(order_by: 'name');
-	$flzpu_schools = FlzPuSchool::get_all_by(order_by: 'name');
+	$flzpu_participants = FlzpuParticipant::get_all_by(order_by: 'name');
+	$flzpu_schools = FlzpuSchool::get_all_by(order_by: 'name');
 
 	$flzpu_participant_search = flzlib_ui_admin_filter_text('participant_search');
 	$flzpu_participant_class_filter = flzlib_ui_admin_filter_text('class_filter');
@@ -147,10 +147,10 @@ function flzpu_export_participants_csv(): void
 	flzpu_assert_csv_export_request('flzpu_export_participants_csv');
 
 	try {
-		$participants = FlzPuParticipant::get_all_by(order_by: 'name');
+		$participants = FlzpuParticipant::get_all_by(order_by: 'name');
 		flzlib_db_objects_send_csv_download(
-			FlzPuCsvContract::participant_header(),
-			FlzPuCsvContract::export_participants($participants),
+			FlzpuCsvContract::participant_header(),
+			FlzpuCsvContract::export_participants($participants),
 			'probeunterricht.csv'
 		);
 	} catch (Throwable $error) {
@@ -169,17 +169,17 @@ function flzpu_process_participants_csv_file(): ?array
 			return null;
 		}
 		if ($is_import) {
-			$rows = FlzPuCsvContract::parse_participants(flzlib_db_objects_read_uploaded_csv('participants-csv', 'Importieren der Teilnehmenden-CSV-Datei', false));
+			$rows = FlzpuCsvContract::parse_participants(flzlib_db_objects_read_uploaded_csv('participants-csv', 'Importieren der Teilnehmenden-CSV-Datei', false));
 			$plan = flzpu_plan_participant_csv_import($rows);
 			$proof = flzpu_participant_csv_proof_hash($rows);
-			FlzCsvImportStage::store('flzpu:participants', get_current_user_id(), $rows, $proof, 15 * MINUTE_IN_SECONDS);
+			FlzlibCsvImportStage::store('flzpu:participants', get_current_user_id(), $rows, $proof, 15 * MINUTE_IN_SECONDS);
 
 			return array(
 				'type' => 'success',
 				'message' => sprintf('Dry-Run erfolgreich: %d Teilnehmende werden aktualisiert, %d neu angelegt. %d nicht in der CSV enthaltene Teilnehmende sind zur Einzelauswahl markiert.', $plan['updated'], $plan['created'], count($plan['missing_participants']))
 					. (array_filter($rows, static fn(array $row): bool => null === $row['isConfirmed']) ? ' Die Datei enthält keinen Bestätigungszustand: Bestehende Zustände bleiben erhalten; neue Datensätze werden unbestätigt und ohne Bestätigungslink angelegt.' : ''),
 				'missing_participants' => array_map(
-					static fn(FlzPuParticipant $participant): array => array(
+					static fn(FlzpuParticipant $participant): array => array(
 						'id' => (int) $participant->id,
 						'label' => trim((string) $participant->firstName . ' ' . (string) $participant->name) . ' (' . (string) $participant->email . ')',
 					),
@@ -188,7 +188,7 @@ function flzpu_process_participants_csv_file(): ?array
 			);
 		}
 
-		$stage = FlzCsvImportStage::consume('flzpu:participants', get_current_user_id());
+		$stage = FlzlibCsvImportStage::consume('flzpu:participants', get_current_user_id());
 		if (!is_array($stage)) {
 			throw new UnexpectedValueException('Der geprüfte CSV-Stand ist abgelaufen. Bitte führen Sie den Dry-Run erneut aus.');
 		}
@@ -199,7 +199,7 @@ function flzpu_process_participants_csv_file(): ?array
 
 		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($plan, $proof, $rows, $delete_missing_participant_ids): void {
-				$maximum = FlzPuSetting::lock_capacity_limit();
+				$maximum = FlzpuSetting::lock_capacity_limit();
 				if (!hash_equals($proof, flzpu_participant_csv_proof_hash($rows))) {
 					throw new UnexpectedValueException('Der Teilnehmerbestand hat sich seit dem Dry-Run verändert.');
 				}
@@ -208,7 +208,7 @@ function flzpu_process_participants_csv_file(): ?array
 			},
 			'Wiederherstellen des vollständigen Probeunterricht-Teilnehmersnapshots'
 		);
-		FlzCsvImportStage::discard('flzpu:participants', get_current_user_id());
+		FlzlibCsvImportStage::discard('flzpu:participants', get_current_user_id());
 
 		return array('type' => 'success', 'message' => sprintf('Die Teilnehmenden-CSV wurde importiert: %d aktualisiert, %d neu angelegt%s.', $plan['updated'], $plan['created'], !empty($delete_missing_participant_ids) ? sprintf(', %d ausgewählte nicht enthaltene Teilnehmende endgültig gelöscht', count($delete_missing_participant_ids)) : ''));
 	} catch (Throwable $error) {
@@ -227,14 +227,14 @@ function flzpu_process_participants_csv_file(): ?array
 function flzpu_plan_participant_csv_import(array $rows): array
 {
 	$schools = array();
-	foreach (FlzPuSchool::get_all_by(order_by: 'id') as $school) {
+	foreach (FlzpuSchool::get_all_by(order_by: 'id') as $school) {
 		$schools[strtolower((string) $school->name)] = $school;
 	}
 	$counts = array();
 	$participants = array();
 	$existing_by_identity = array();
 	$existing_by_uuid = array();
-	foreach (FlzPuParticipant::get_all_by(order_by: 'id') as $participant) {
+	foreach (FlzpuParticipant::get_all_by(order_by: 'id') as $participant) {
 		if (!empty($participant->record_uuid)) { $existing_by_uuid[$participant->record_uuid] = $participant; }
 		$key = flzpu_participant_csv_identity_key($participant);
 		if (isset($existing_by_identity[$key])) {
@@ -245,7 +245,7 @@ function flzpu_plan_participant_csv_import(array $rows): array
 	foreach ($rows as $row) {
 		$key = strtolower($row['school_name']);
 		$school = $schools[$key] ?? null;
-		if (!$school instanceof FlzPuSchool) {
+		if (!$school instanceof FlzpuSchool) {
 			throw new UnexpectedValueException('Die CSV referenziert eine unbekannte Grundschule: ' . $row['school_name'] . '.');
 		}
 		$counts[(int) $school->id] = ($counts[(int) $school->id] ?? 0) + 1;
@@ -258,14 +258,14 @@ function flzpu_plan_participant_csv_import(array $rows): array
 		if ($uuid !== '' && isset($existing_by_identity[$key]) && $existing_by_identity[$key] !== $existing) {
 			throw new UnexpectedValueException('Die Datensatz-ID widerspricht einem vorhandenen Teilnehmendendatensatz.');
 		}
-		if ($existing instanceof FlzPuParticipant) {
+		if ($existing instanceof FlzpuParticipant) {
 			unset($existing_by_identity[flzpu_participant_csv_identity_key($existing)]);
 			unset($existing_by_uuid[(string) $existing->record_uuid]);
 		}
 		$participants[] = array('data' => $row, 'school' => $school, 'existing' => $existing);
 	}
 
-	$updated = count(array_filter($participants, static fn(array $item): bool => $item['existing'] instanceof FlzPuParticipant));
+	$updated = count(array_filter($participants, static fn(array $item): bool => $item['existing'] instanceof FlzpuParticipant));
 	return array(
 		'participants' => $participants,
 		'school_counts' => $counts,
@@ -276,10 +276,10 @@ function flzpu_plan_participant_csv_import(array $rows): array
 	);
 }
 
-/** @param array<string,mixed>|FlzPuParticipant $participant */
-function flzpu_participant_csv_identity_key(array|FlzPuParticipant $participant): string
+/** @param array<string,mixed>|FlzpuParticipant $participant */
+function flzpu_participant_csv_identity_key(array|FlzpuParticipant $participant): string
 {
-	$value = static function (array|FlzPuParticipant $source, string $property): string {
+	$value = static function (array|FlzpuParticipant $source, string $property): string {
 		if (is_array($source)) {
 			return (string) ($source[$property] ?? '');
 		}
@@ -294,7 +294,7 @@ function flzpu_participant_csv_identity_key(array|FlzPuParticipant $participant)
 }
 
 /**
- * @param array{missing_participants:array<int,FlzPuParticipant>} $plan
+ * @param array{missing_participants:array<int,FlzpuParticipant>} $plan
  * @return array<int,int>
  */
 function flzpu_requested_participant_csv_deletions(array $plan): array
@@ -312,7 +312,7 @@ function flzpu_requested_participant_csv_deletions(array $plan): array
 		$requested_ids[] = (int) $participant_id;
 	}
 	$requested_ids = array_values(array_unique($requested_ids));
-	$allowed_ids = array_map(static fn(FlzPuParticipant $participant): int => (int) $participant->id, $plan['missing_participants']);
+	$allowed_ids = array_map(static fn(FlzpuParticipant $participant): int => (int) $participant->id, $plan['missing_participants']);
 	if (array_diff($requested_ids, $allowed_ids)) {
 		throw new UnexpectedValueException('Die Auswahl enthält keinen nicht im geprüften CSV-Stand enthaltenen Teilnehmenden.');
 	}
@@ -324,7 +324,7 @@ function flzpu_validate_participant_csv_capacity(array $plan, array $delete_miss
 {
 	$final_count = count($plan['participants']) + count(array_filter(
 		$plan['missing_participants'],
-		static fn(FlzPuParticipant $participant): bool => !in_array((int) $participant->id, $delete_missing_participant_ids, true)
+		static fn(FlzpuParticipant $participant): bool => !in_array((int) $participant->id, $delete_missing_participant_ids, true)
 	));
 	if ($final_count > $maximum) {
 		throw new UnexpectedValueException('Der Import überschreitet die globale Probeunterrichtskapazität. Wählen Sie weitere markierte Teilnehmende zur Löschung aus oder korrigieren Sie die CSV.');
@@ -347,11 +347,11 @@ function flzpu_validate_participant_csv_capacity(array $plan, array $delete_miss
 function flzpu_apply_participant_csv_import_plan(array $plan, array $delete_missing_participant_ids = array()): void
 {
 	$locked_schools = array();
-	$school_ids = array_map(static fn(FlzPuSchool $school): int => (int) $school->id, $plan['schools']);
+	$school_ids = array_map(static fn(FlzpuSchool $school): int => (int) $school->id, $plan['schools']);
 	sort($school_ids, SORT_NUMERIC);
 	foreach ($school_ids as $school_id) {
-		$school = FlzPuSchool::get_by_id_for_update($school_id);
-		if (!$school instanceof FlzPuSchool) {
+		$school = FlzpuSchool::get_by_id_for_update($school_id);
+		if (!$school instanceof FlzpuSchool) {
 			throw new UnexpectedValueException('Eine Grundschule des Snapshots wurde nicht gefunden.');
 		}
 		$locked_schools[$school_id] = $school;
@@ -359,8 +359,8 @@ function flzpu_apply_participant_csv_import_plan(array $plan, array $delete_miss
 
 	foreach ($plan['missing_participants'] as $participant) {
 		if (in_array((int) $participant->id, $delete_missing_participant_ids, true)) {
-			$locked_participant = FlzPuParticipant::get_by_id_for_update((int) $participant->id);
-			if (!$locked_participant instanceof FlzPuParticipant) {
+			$locked_participant = FlzpuParticipant::get_by_id_for_update((int) $participant->id);
+			if (!$locked_participant instanceof FlzpuParticipant) {
 				throw new UnexpectedValueException('Ein zum Löschen ausgewählter Teilnehmer wurde nicht gefunden.');
 			}
 			$locked_participant->delete();
@@ -370,10 +370,10 @@ function flzpu_apply_participant_csv_import_plan(array $plan, array $delete_miss
 	foreach ($plan['participants'] as $item) {
 		$data = $item['data'];
 		$school = $locked_schools[(int) $item['school']->id];
-		$participant = $item['existing'] instanceof FlzPuParticipant
-			? FlzPuParticipant::get_by_id_for_update((int) $item['existing']->id)
-			: new FlzPuParticipant(array());
-		if (!$participant instanceof FlzPuParticipant) {
+		$participant = $item['existing'] instanceof FlzpuParticipant
+			? FlzpuParticipant::get_by_id_for_update((int) $item['existing']->id)
+			: new FlzpuParticipant(array());
+		if (!$participant instanceof FlzpuParticipant) {
 			throw new UnexpectedValueException('Ein zu aktualisierender Teilnehmer wurde nicht gefunden.');
 		}
 		$participant->name = $data['name'];
@@ -384,7 +384,7 @@ function flzpu_apply_participant_csv_import_plan(array $plan, array $delete_miss
 		$participant->lunch = $data['lunch'];
 		$participant->status = $data['status'];
 		$confirmed = $data['isConfirmed'] ?? null;
-		if (null === $confirmed && !$item['existing'] instanceof FlzPuParticipant) {
+		if (null === $confirmed && !$item['existing'] instanceof FlzpuParticipant) {
 			$participant->isConfirmed = false;
 		} elseif (null !== $confirmed) {
 			if ($confirmed || $participant->isConfirmed) {
@@ -416,7 +416,7 @@ function flzpu_apply_participant_csv_import_plan(array $plan, array $delete_miss
 function flzpu_participant_csv_proof_hash(array $rows): string
 {
 	$current = array_map(
-		static fn(FlzPuParticipant $participant): array => array(
+		static fn(FlzpuParticipant $participant): array => array(
 			'id' => (int) $participant->id,
 			'record_uuid' => (string) $participant->record_uuid,
 			'school_id' => (int) ($participant->school?->id ?? 0),
@@ -432,7 +432,7 @@ function flzpu_participant_csv_proof_hash(array $rows): string
 			'activationWarningSentAt' => (string) $participant->activationWarningSentAt,
 			'created_at' => (string) $participant->created_at,
 		),
-		FlzPuParticipant::get_all_by(order_by: 'id')
+		FlzpuParticipant::get_all_by(order_by: 'id')
 	);
 
 	return hash('sha256', serialize(array($rows, $current)));
@@ -454,24 +454,24 @@ function flzpu_save_participant_from_post(array $participant_save_post): void
 	$new_school_id = isset($participant_save_post['school_id']) ? absint($participant_save_post['school_id']) : 0;
 	$old_school_id = isset($participant_save_post['old_school_id']) ? absint($participant_save_post['old_school_id']) : 0;
 	$is_new_participant = empty($participant_save_post['id']);
-	$participant_save = $is_new_participant ? null : FlzPuParticipant::get_by_id((int) $participant_save_post['id']);
+	$participant_save = $is_new_participant ? null : FlzpuParticipant::get_by_id((int) $participant_save_post['id']);
 	if ($is_new_participant) {
-		FlzPuRegistrationService::register($participant_save_post + array('school_id' => $new_school_id));
+		FlzpuRegistrationService::register($participant_save_post + array('school_id' => $new_school_id));
 		return;
 	}
-	if (!$participant_save instanceof FlzPuParticipant) {
+	if (!$participant_save instanceof FlzpuParticipant) {
 		throw new UnexpectedValueException('Der zu bearbeitende Teilnehmer wurde nicht gefunden.');
 	}
 
-	FlzPuRegistrationService::update($participant_save, $participant_save_post + array(
+	FlzpuRegistrationService::update($participant_save, $participant_save_post + array(
 		'school_id' => $new_school_id,
 		'old_school_id' => $old_school_id,
 	));
 }
 
 /**
- * @param array<int,FlzPuParticipant> $participants
- * @return array<int,FlzPuParticipant>
+ * @param array<int,FlzpuParticipant> $participants
+ * @return array<int,FlzpuParticipant>
  */
 function flzpu_filter_participants(
 	array $participants,
@@ -483,7 +483,7 @@ function flzpu_filter_participants(
 	return array_values(
 		array_filter(
 			$participants,
-			static function (FlzPuParticipant $participant) use ($participant_search, $participant_class_filter, $participant_school_filter, $participant_status_filter): bool {
+			static function (FlzpuParticipant $participant) use ($participant_search, $participant_class_filter, $participant_school_filter, $participant_status_filter): bool {
 				if ($participant_search !== '' && false === stripos((string) $participant->name, $participant_search)) {
 					return false;
 				}
@@ -507,13 +507,13 @@ function flzpu_filter_participants(
 }
 
 /**
- * @param array<int,FlzPuParticipant> $participants
+ * @param array<int,FlzpuParticipant> $participants
  */
 function flzpu_sort_participants(array &$participants, string $participant_orderby, string $participant_order): void
 {
 	usort(
 		$participants,
-		static function (FlzPuParticipant $left, FlzPuParticipant $right) use ($participant_orderby, $participant_order): int {
+		static function (FlzpuParticipant $left, FlzpuParticipant $right) use ($participant_orderby, $participant_order): int {
 			$values = array(
 				'id'        => array((int) $left->id, (int) $right->id),
 				'name'      => array((string) $left->name, (string) $right->name),

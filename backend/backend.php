@@ -14,7 +14,7 @@ function flzpu_probeunterricht_menu(): void
 	add_menu_page(
 		'FLZ Probeunterricht',
 		'FLZ Probeunterricht',
-		'flz_pu',
+		'flzpu',
 		'flzpu_participants',
 		'flzpu_participants_page',
 		'dashicons-welcome-learn-more',
@@ -24,7 +24,7 @@ function flzpu_probeunterricht_menu(): void
 		'flzpu_participants',
 		'Schulen',
 		'Schulen',
-		'flz_pu',
+		'flzpu',
 		'flzpu_schools',
 		'flzpu_schools_page'
 	);
@@ -32,7 +32,7 @@ function flzpu_probeunterricht_menu(): void
 		'flzpu_participants',
 		'Einstellungen',
 		'Einstellungen',
-		'flz_pu',
+		'flzpu',
 		'flzpu_settings',
 		'flzpu_settings_page'
 	);

@@ -37,7 +37,7 @@ if ( ! empty( $flzpu_participant_csv_notice['missing_participants'] ) && is_arra
 	}
 }
 
-$flzpu_participant_row = static function ( FlzPuParticipant $flzpu_participant ) use ( $flzpu_ui, $flzpu_school_options_for, $flzpu_participant_csv_statuses ): string {
+$flzpu_participant_row = static function ( FlzpuParticipant $flzpu_participant ) use ( $flzpu_ui, $flzpu_school_options_for, $flzpu_participant_csv_statuses ): string {
 	$flzpu_is_new = empty( $flzpu_participant->id );
 	$flzpu_row_id = $flzpu_is_new ? 'flzpu-participant-new' : 'flzpu-participant-' . (int) $flzpu_participant->id;
 	$flzpu_current_school_id = ! empty( $flzpu_participant->school?->id ) ? (int) $flzpu_participant->school->id : 0;
@@ -166,11 +166,11 @@ $flzpu_participant_row = static function ( FlzPuParticipant $flzpu_participant )
 	);
 };
 
-$flzpu_new_participant = new FlzPuParticipant( array() );
-$flzpu_new_participant->school = new FlzPuSchool( array() );
+$flzpu_new_participant = new FlzpuParticipant( array() );
+$flzpu_new_participant->school = new FlzpuSchool( array() );
 ?>
 <div class="wrap">
-	<h1>Teilnehmer bearbeiten (Anzeige: <?php echo esc_html( count( $flzpu_participants ) ); ?> / Gesamt: <?php echo esc_html( FlzPuParticipant::count_by() ); ?>)</h1>
+	<h1>Teilnehmer bearbeiten (Anzeige: <?php echo esc_html( count( $flzpu_participants ) ); ?> / Gesamt: <?php echo esc_html( FlzpuParticipant::count_by() ); ?>)</h1>
 	<?php if ( ! empty( $flzpu_participant_csv_notice ) ) : ?>
 		<?php echo wp_kses($flzpu_ui->notice( $flzpu_participant_csv_notice['message'], $flzpu_participant_csv_notice['type'] ), flzlib_ui_components_kses_allowed_html()); ?>
 	<?php endif; ?>
@@ -313,7 +313,7 @@ $flzpu_new_participant->school = new FlzPuSchool( array() );
 
 		<h2>Teilnehmerliste löschen und verfügbare Plätze zurücksetzen</h2>
 		<?php echo wp_kses($flzpu_ui->form_start( array( 'method' => 'post', 'nonce' => 'flzpu_admin_action' ) ), flzlib_ui_components_kses_allowed_html()); ?>
-			<?php echo wp_kses($flzpu_ui->input( 'number', array( 'name' => 'available_seats', 'label' => 'Neue Anzahl der verfügbaren Plätze für alle Schulen', 'value' => (int) FlzPuSetting::get_value_by_name( 'MaxTeilnehmerProSchule' ), 'min' => 0, 'required' => true ) ), flzlib_ui_components_kses_allowed_html()); ?>
+			<?php echo wp_kses($flzpu_ui->input( 'number', array( 'name' => 'available_seats', 'label' => 'Neue Anzahl der verfügbaren Plätze für alle Schulen', 'value' => (int) FlzpuSetting::get_value_by_name( 'MaxTeilnehmerProSchule' ), 'min' => 0, 'required' => true ) ), flzlib_ui_components_kses_allowed_html()); ?>
 			<?php echo wp_kses($flzpu_ui->button_reset( array( 'label' => 'Teilnehmerliste leeren', 'confirm' => 'Sind Sie sicher, dass Sie alle Teilnehmer löschen und die verfügbaren Plätze zurücksetzen wollen?', 'attrs' => array( 'name' => 'reset_participants' ) ) ), flzlib_ui_components_kses_allowed_html()); ?>
 		<?php echo wp_kses($flzpu_ui->form_end(), flzlib_ui_components_kses_allowed_html()); ?>
 </div>

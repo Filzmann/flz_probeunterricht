@@ -10,27 +10,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Atomare Anwendungsgrenze für Teilnehmer- und Platzänderungen.
  */
-final class FlzPuRegistrationService
+final class FlzpuRegistrationService
 {
 	/** @param array<string,mixed> $data Bereits am Request-Rand bereinigte Daten. */
-	public static function register(array $data): FlzPuParticipant
+	public static function register(array $data): FlzpuParticipant
 	{
 		self::assert_participant_data($data);
 
 		return flzlib_db_objects\FlzlibDbTransaction::run(
-			static function () use ($data): FlzPuParticipant {
+			static function () use ($data): FlzpuParticipant {
 				$now = function_exists('current_time') ? current_time('mysql') : gmdate('Y-m-d H:i:s');
-				$maximum = FlzPuSetting::lock_capacity_limit();
-				if ($maximum <= FlzPuParticipant::count_by()) {
+				$maximum = FlzpuSetting::lock_capacity_limit();
+				if ($maximum <= FlzpuParticipant::count_by()) {
 					throw new UnexpectedValueException('Die maximale Teilnehmerzahl ist bereits erreicht.');
 				}
 
-				$school = FlzPuSchool::get_by_id_for_update((int) $data['school_id']);
-				if (!$school instanceof FlzPuSchool) {
+				$school = FlzpuSchool::get_by_id_for_update((int) $data['school_id']);
+				if (!$school instanceof FlzpuSchool) {
 					throw new UnexpectedValueException('Die ausgewählte Grundschule wurde nicht gefunden.');
 				}
 
-				$participant = new FlzPuParticipant(array(
+				$participant = new FlzpuParticipant(array(
 					'name'      => (string) $data['name'],
 					'firstName' => (string) $data['firstName'],
 					'email'     => (string) $data['email'],
@@ -52,7 +52,7 @@ final class FlzPuRegistrationService
 	}
 
 	/** @param array<string,mixed> $data Bereits am Request-Rand bereinigte Daten. */
-	public static function update(FlzPuParticipant $participant, array $data): FlzPuParticipant
+	public static function update(FlzpuParticipant $participant, array $data): FlzpuParticipant
 	{
 		self::assert_participant_data($data);
 		if (empty($participant->id)) {
@@ -60,10 +60,10 @@ final class FlzPuRegistrationService
 		}
 
 		return flzlib_db_objects\FlzlibDbTransaction::run(
-			static function () use ($participant, $data): FlzPuParticipant {
-				FlzPuSetting::lock_capacity_limit();
-				$current = FlzPuParticipant::get_by_id_for_update((int) $participant->id);
-				if (!$current instanceof FlzPuParticipant || !$current->school instanceof FlzPuSchool) {
+			static function () use ($participant, $data): FlzpuParticipant {
+				FlzpuSetting::lock_capacity_limit();
+				$current = FlzpuParticipant::get_by_id_for_update((int) $participant->id);
+				if (!$current instanceof FlzpuParticipant || !$current->school instanceof FlzpuSchool) {
 					throw new UnexpectedValueException('Der zu aktualisierende Teilnehmer wurde nicht gefunden.');
 				}
 
@@ -74,11 +74,11 @@ final class FlzPuRegistrationService
 					sort($school_ids, SORT_NUMERIC);
 					$locked_schools = array();
 					foreach ($school_ids as $school_id) {
-						$locked_schools[$school_id] = FlzPuSchool::get_by_id_for_update($school_id);
+						$locked_schools[$school_id] = FlzpuSchool::get_by_id_for_update($school_id);
 					}
 					$new_school = $locked_schools[$new_school_id] ?? null;
 					$old_school = $locked_schools[$old_school_id] ?? null;
-					if (!$new_school instanceof FlzPuSchool || !$old_school instanceof FlzPuSchool) {
+					if (!$new_school instanceof FlzpuSchool || !$old_school instanceof FlzpuSchool) {
 						throw new UnexpectedValueException('Eine Grundschule der Platzumbuchung wurde nicht gefunden.');
 					}
 					$new_school->claim_seat();
@@ -100,7 +100,7 @@ final class FlzPuRegistrationService
 		);
 	}
 
-	public static function delete(FlzPuParticipant $participant): void
+	public static function delete(FlzpuParticipant $participant): void
 	{
 		if (empty($participant->id)) {
 			throw new UnexpectedValueException('Der zu löschende Teilnehmer wurde nicht gefunden.');
@@ -108,13 +108,13 @@ final class FlzPuRegistrationService
 
 		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($participant): void {
-				FlzPuSetting::lock_capacity_limit();
-				$current = FlzPuParticipant::get_by_id_for_update((int) $participant->id);
-				if (!$current instanceof FlzPuParticipant || !$current->school instanceof FlzPuSchool) {
+				FlzpuSetting::lock_capacity_limit();
+				$current = FlzpuParticipant::get_by_id_for_update((int) $participant->id);
+				if (!$current instanceof FlzpuParticipant || !$current->school instanceof FlzpuSchool) {
 					throw new UnexpectedValueException('Der zu löschende Teilnehmer wurde nicht gefunden.');
 				}
-				$school = FlzPuSchool::get_by_id_for_update((int) $current->school->id);
-				if (!$school instanceof FlzPuSchool) {
+				$school = FlzpuSchool::get_by_id_for_update((int) $current->school->id);
+				if (!$school instanceof FlzpuSchool) {
 					throw new UnexpectedValueException('Die Grundschule des Teilnehmenden wurde nicht gefunden.');
 				}
 				$current->delete();
@@ -129,14 +129,14 @@ final class FlzPuRegistrationService
 		$new_available_seats = max(0, $new_available_seats);
 		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($new_available_seats): void {
-				FlzPuSetting::lock_capacity_limit();
-				foreach (FlzPuParticipant::get_all_by() as $participant) {
-					if ($participant instanceof FlzPuParticipant) {
+				FlzpuSetting::lock_capacity_limit();
+				foreach (FlzpuParticipant::get_all_by() as $participant) {
+					if ($participant instanceof FlzpuParticipant) {
 						$participant->delete();
 					}
 				}
-				foreach (FlzPuSchool::get_all_by() as $school) {
-					if ($school instanceof FlzPuSchool) {
+				foreach (FlzpuSchool::get_all_by() as $school) {
+					if ($school instanceof FlzpuSchool) {
 						$school->capacity = $new_available_seats;
 						$school->available_seats = $new_available_seats;
 						$school->save();

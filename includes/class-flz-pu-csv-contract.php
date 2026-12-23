@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Validierungsfehler sind interne/fachliche Meldungen; Escaping erfolgt in der UI.
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-final class FlzPuCsvContract
+final class FlzpuCsvContract
 {
 	public const VERSION = 'flz_probeunterricht_v1';
 
@@ -21,11 +21,11 @@ final class FlzPuCsvContract
 		return array('Datensatz-ID', 'Nachname', 'Vorname', 'Klasse', 'E-Mail Eltern', 'Grundschule', 'Mittagessen', 'Status', 'Anmeldedatum', 'Bestätigt');
 	}
 
-	/** @param array<int,FlzPuSchool> $schools */
+	/** @param array<int,FlzpuSchool> $schools */
 	public static function export_schools(array $schools): array
 	{
 		return array_map(
-			static fn(FlzPuSchool $school): array => array(
+			static fn(FlzpuSchool $school): array => array(
 				(string) $school->record_uuid,
 				(string) $school->name,
 				(int) $school->capacity,
@@ -34,11 +34,11 @@ final class FlzPuCsvContract
 		);
 	}
 
-	/** @param array<int,FlzPuParticipant> $participants */
+	/** @param array<int,FlzpuParticipant> $participants */
 	public static function export_participants(array $participants): array
 	{
 		return array_map(
-			static fn(FlzPuParticipant $participant): array => array(
+			static fn(FlzpuParticipant $participant): array => array(
 				(string) $participant->record_uuid,
 				(string) $participant->name,
 				(string) $participant->firstName,

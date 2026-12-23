@@ -6,9 +6,13 @@ ergänzt.
 
 ## Unreleased
 
+- Migration (DB 2.4.0): Legacy-Tabellen `flz_pu_*` -> `flzpu_*`, Rolle `flz_pu_editor` -> `flzpu_editor`, Capability `flz_pu` -> `flzpu`, Cron-Hook `flz_pu_hourly_unconfirmed_release` -> `flzpu_hourly_unconfirmed_release` (idempotent im Schema-Migrator).
+
+- Präfix-Rename (wordpress.org-Regel, Präfix >= 4 Zeichen): `FlzPu*` -> `Flzpu*`, `flz_pu_*` -> `flzpu_*`, `FLZ_PU_*` -> `FLZPU_*` inkl. Tabellennamen.
 - Self-contained: vendored Kopien von `flz_db_objects` und `flz_ui_components`
   unter `lib/` (Loader mit Sentinel-Guards), `Requires Plugins`-Header entfernt;
   das Plugin ist allein lauffähig und ins wordpress.org-Verzeichnis einreichbar.
+
 ## 1.1.7 (2026-12-09)
 
 - - Review round 3 (wordpress.org): `esc_sql()`-Markierung aller intern validierten Tabellennamen im Migrator, Nonce-Hinweise an read-only GET-Stellen per `phpcs:ignore` dokumentiert, `WordPress.DB.DirectDatabaseQuery`-Hinweise mit Begründung unterdrückt, vendored Libs aktualisiert (`flz_db_objects` 2.1.2, `flz_ui_components` 0.2.1-rc.4). PCP-Scan (alle Kategorien): 0 Errors, 44 Warnings (nur strukturelle Präfix-Hinweise der vendored Libs).
@@ -64,3 +68,5 @@ ergänzt.
 - Kapazitätsbilanz und parallele Anmeldung transaktional abgesichert.
 - Geschützte CSV-Roundtrips mit Dry-Run sowie WordPress-Datenschutzwerkzeuge
   ergänzt.
+- Plugin Check: Slow-Query-Hinweis (`meta_value`) im Schema-Migrator mit
+  begründeten `phpcs:ignore` versehen (einmalige Migration auf umeta_id).

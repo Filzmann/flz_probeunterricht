@@ -11,7 +11,7 @@ if ( PHP_SAPI !== 'cli' ) {
 $root = dirname( __DIR__ );
 $bootstrap = file_get_contents( $root . '/flz_probeunterricht.php' );
 $activation = file_get_contents( $root . '/activate-deactivate.php' );
-$participant = file_get_contents( $root . '/classes/FlzPuParticipant.php' );
+$participant = file_get_contents( $root . '/classes/FlzpuParticipant.php' );
 $migration_file = $root . '/includes/class-flz-pu-schema-migrator.php';
 
 if ( false === $bootstrap || false === $activation || false === $participant ) {
@@ -28,8 +28,8 @@ if ( false === $migration ) {
 foreach (
 	array(
 		"const FLZPU_VERSION = '1.1.7'"            => $bootstrap,
-		"const FLZPU_DB_VERSION = '2.3.0'"         => $bootstrap,
-		'FlzPuSchemaMigrator::maybe_upgrade()'      => $activation,
+		"const FLZPU_DB_VERSION = '2.4.0'"         => $bootstrap,
+		'FlzpuSchemaMigrator::maybe_upgrade()'      => $activation,
 		'created_at DATETIME NULL'                  => $participant,
 		'updated_at DATETIME NULL'                  => $participant,
 		'isConfirmed tinyint(1) NOT NULL DEFAULT 1' => $participant,

@@ -21,7 +21,7 @@ function flzpu_schools_page_content(): void
 	flzpu_assert_admin_request();
 
 	$flzpu_school_csv_notice = flzpu_process_schools_csv_file();
-	$flzpu_school_csv_stage_ready = FlzCsvImportStage::exists('flzpu:schools', get_current_user_id());
+	$flzpu_school_csv_stage_ready = FlzlibCsvImportStage::exists('flzpu:schools', get_current_user_id());
 
 	if (isset($_POST['school_submit'])) {
 		$name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
@@ -33,14 +33,14 @@ function flzpu_schools_page_content(): void
 				: null;
 			flzlib_db_objects\FlzlibDbTransaction::run(
 				static function () use ($school_id, $name, $capacity): void {
-					FlzPuSetting::lock_capacity_limit();
+					FlzpuSetting::lock_capacity_limit();
 					$flzpu_school = $school_id
-						? FlzPuSchool::get_by_id_for_update($school_id)
-						: new FlzPuSchool(array('name' => $name, 'capacity' => $capacity, 'available_seats' => $capacity));
-					if (!$flzpu_school instanceof FlzPuSchool) {
+						? FlzpuSchool::get_by_id_for_update($school_id)
+						: new FlzpuSchool(array('name' => $name, 'capacity' => $capacity, 'available_seats' => $capacity));
+					if (!$flzpu_school instanceof FlzpuSchool) {
 						throw new UnexpectedValueException('Die zu speichernde Grundschule wurde nicht gefunden.');
 					}
-					$participants = $school_id ? FlzPuParticipant::count_by(array('school_id' => $school_id)) : 0;
+					$participants = $school_id ? FlzpuParticipant::count_by(array('school_id' => $school_id)) : 0;
 					if ($capacity < $participants) {
 						throw new UnexpectedValueException('Die Gesamtkapazität darf nicht unter der aktuellen Teilnehmerzahl liegen.');
 					}
@@ -58,12 +58,12 @@ function flzpu_schools_page_content(): void
 		$school_id = absint(wp_unslash($_POST['school_delete']));
 		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($school_id): void {
-				FlzPuSetting::lock_capacity_limit();
-				$flzpu_school = FlzPuSchool::get_by_id_for_update($school_id);
-				if (!$flzpu_school instanceof FlzPuSchool) {
+				FlzpuSetting::lock_capacity_limit();
+				$flzpu_school = FlzpuSchool::get_by_id_for_update($school_id);
+				if (!$flzpu_school instanceof FlzpuSchool) {
 					throw new UnexpectedValueException('Die zu löschende Grundschule wurde nicht gefunden.');
 				}
-				if (FlzPuParticipant::count_by(array('school_id' => $school_id)) > 0) {
+				if (FlzpuParticipant::count_by(array('school_id' => $school_id)) > 0) {
 					throw new UnexpectedValueException('Eine Grundschule mit zugeordneten Teilnehmenden kann nicht gelöscht werden.');
 				}
 				$flzpu_school->delete();
@@ -72,7 +72,7 @@ function flzpu_schools_page_content(): void
 		);
 	}
 
-	$flzpu_schools = FlzPuSchool::get_all_by(order_by: 'name');
+	$flzpu_schools = FlzpuSchool::get_all_by(order_by: 'name');
 	$flzpu_school_csv_export_url = wp_nonce_url(
 		admin_url('admin-post.php?action=flzpu_export_schools_csv'),
 		'flzpu_export_schools_csv'
@@ -86,7 +86,7 @@ function flzpu_schools_page_content(): void
 		$flzpu_schools = array_values(
 			array_filter(
 				$flzpu_schools,
-				static function (FlzPuSchool $flzpu_school) use ($flzpu_school_search): bool {
+				static function (FlzpuSchool $flzpu_school) use ($flzpu_school_search): bool {
 					return false !== stripos((string) $flzpu_school->name, $flzpu_school_search);
 				}
 			)
@@ -95,7 +95,7 @@ function flzpu_schools_page_content(): void
 
 	usort(
 		$flzpu_schools,
-		static function (FlzPuSchool $left, FlzPuSchool $right) use ($flzpu_school_orderby, $flzpu_school_order): int {
+		static function (FlzpuSchool $left, FlzpuSchool $right) use ($flzpu_school_orderby, $flzpu_school_order): int {
 			$values = array(
 				'name'            => array((string) $left->name, (string) $right->name),
 				'capacity' => array((int) $left->capacity, (int) $right->capacity),
@@ -121,10 +121,10 @@ function flzpu_export_schools_csv(): void
 	flzpu_assert_csv_export_request('flzpu_export_schools_csv');
 
 	try {
-		$schools = FlzPuSchool::get_all_by(order_by: 'name');
+		$schools = FlzpuSchool::get_all_by(order_by: 'name');
 		flzlib_db_objects_send_csv_download(
-			FlzPuCsvContract::school_header(),
-			FlzPuCsvContract::export_schools($schools),
+			FlzpuCsvContract::school_header(),
+			FlzpuCsvContract::export_schools($schools),
 			'schools.csv'
 		);
 	} catch (Throwable $error) {
@@ -144,12 +144,12 @@ function flzpu_process_schools_csv_file(): ?array
 		}
 
 		if ($is_import) {
-			$school_rows = FlzPuCsvContract::parse_schools(
+			$school_rows = FlzpuCsvContract::parse_schools(
 				flzlib_db_objects_read_uploaded_csv('schools-csv', 'Importieren der Grundschul-CSV-Datei', false)
 			);
 			$plan = flzpu_plan_school_csv_import($school_rows);
 			$proof = flzpu_school_csv_proof_hash($school_rows);
-			FlzCsvImportStage::store('flzpu:schools', get_current_user_id(), $school_rows, $proof, 15 * MINUTE_IN_SECONDS);
+			FlzlibCsvImportStage::store('flzpu:schools', get_current_user_id(), $school_rows, $proof, 15 * MINUTE_IN_SECONDS);
 
 			return array(
 				'type' => 'success',
@@ -157,7 +157,7 @@ function flzpu_process_schools_csv_file(): ?array
 			);
 		}
 
-		$stage = FlzCsvImportStage::consume('flzpu:schools', get_current_user_id());
+		$stage = FlzlibCsvImportStage::consume('flzpu:schools', get_current_user_id());
 		if (!is_array($stage)) {
 			throw new UnexpectedValueException('Der geprüfte CSV-Stand ist abgelaufen. Bitte führen Sie den Dry-Run erneut aus.');
 		}
@@ -166,15 +166,15 @@ function flzpu_process_schools_csv_file(): ?array
 		$plan = flzpu_plan_school_csv_import($school_rows);
 		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($plan, $proof, $school_rows): void {
-				FlzPuSetting::lock_capacity_limit();
+				FlzpuSetting::lock_capacity_limit();
 				if (!hash_equals($proof, flzpu_school_csv_proof_hash($school_rows))) {
 					throw new UnexpectedValueException('Der Grundschulbestand hat sich seit dem Dry-Run verändert.');
 				}
 				foreach ($plan as $item) {
-					$school = $item['school'] instanceof FlzPuSchool
-						? FlzPuSchool::get_by_id_for_update((int) $item['school']->id)
-						: new FlzPuSchool(array('name' => $item['name'], 'record_uuid' => $item['record_uuid'] ?: null));
-					if (!$school instanceof FlzPuSchool) {
+					$school = $item['school'] instanceof FlzpuSchool
+						? FlzpuSchool::get_by_id_for_update((int) $item['school']->id)
+						: new FlzpuSchool(array('name' => $item['name'], 'record_uuid' => $item['record_uuid'] ?: null));
+					if (!$school instanceof FlzpuSchool) {
 						throw new UnexpectedValueException('Eine zu importierende Grundschule wurde nicht gefunden.');
 					}
 					$school->name = $item['name'];
@@ -185,7 +185,7 @@ function flzpu_process_schools_csv_file(): ?array
 			},
 			'Importieren des versionierten Grundschul-Snapshots'
 		);
-		FlzCsvImportStage::discard('flzpu:schools', get_current_user_id());
+		FlzlibCsvImportStage::discard('flzpu:schools', get_current_user_id());
 
 		return array('type' => 'success', 'message' => 'Die Grundschul-CSV wurde vollständig importiert.');
 	} catch (Throwable $error) {
@@ -206,13 +206,13 @@ function flzpu_plan_school_csv_import(array $rows): array
 	$plan = array();
 	foreach ($rows as $row) {
 		$uuid = $row['record_uuid'] ?? '';
-		$school = $uuid !== '' ? FlzPuSchool::get_by_fields(array('record_uuid' => $uuid)) : FlzPuSchool::get_by_name($row['name']);
-		$school_by_name = FlzPuSchool::get_by_name($row['name']);
-		if ($uuid !== '' && $school_by_name instanceof FlzPuSchool && (!$school instanceof FlzPuSchool || $school_by_name->id !== $school->id)) {
+		$school = $uuid !== '' ? FlzpuSchool::get_by_fields(array('record_uuid' => $uuid)) : FlzpuSchool::get_by_name($row['name']);
+		$school_by_name = FlzpuSchool::get_by_name($row['name']);
+		if ($uuid !== '' && $school_by_name instanceof FlzpuSchool && (!$school instanceof FlzpuSchool || $school_by_name->id !== $school->id)) {
 			throw new UnexpectedValueException('Die Datensatz-ID widerspricht einer vorhandenen Grundschule mit demselben Namen.');
 		}
-		$participants = $school instanceof FlzPuSchool
-			? FlzPuParticipant::count_by(array('school_id' => (int) $school->id))
+		$participants = $school instanceof FlzpuSchool
+			? FlzpuParticipant::count_by(array('school_id' => (int) $school->id))
 			: 0;
 		if ($row['capacity'] < $participants) {
 			throw new UnexpectedValueException('Die Kapazität der Grundschule „' . $row['name'] . '“ liegt unter ihrer aktuellen Teilnehmerzahl.');
@@ -233,15 +233,15 @@ function flzpu_plan_school_csv_import(array $rows): array
 function flzpu_school_csv_proof_hash(array $rows): string
 {
 	$current = array_map(
-		static fn(FlzPuSchool $school): array => array(
+		static fn(FlzpuSchool $school): array => array(
 			'id' => (int) $school->id,
 			'record_uuid' => (string) $school->record_uuid,
 			'name' => (string) $school->name,
 			'capacity' => (int) $school->capacity,
 			'available' => (int) $school->available_seats,
-			'participants' => FlzPuParticipant::count_by(array('school_id' => (int) $school->id)),
+			'participants' => FlzpuParticipant::count_by(array('school_id' => (int) $school->id)),
 		),
-		FlzPuSchool::get_all_by(order_by: 'id')
+		FlzpuSchool::get_all_by(order_by: 'id')
 	);
 
 	return hash('sha256', serialize(array($rows, $current)));

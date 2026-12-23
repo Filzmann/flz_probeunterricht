@@ -19,7 +19,7 @@ function flzpu_register_rest_routes(): void {
 add_action( 'rest_api_init', 'flzpu_register_rest_routes' );
 
 function flzpu_rest_schools( WP_REST_Request $request ): WP_REST_Response {
-	$schools = FlzPuSchool::get_all_by( array(), 'name', 'ASC' );
+	$schools = FlzpuSchool::get_all_by( array(), 'name', 'ASC' );
 	$out     = array();
 	foreach ( $schools as $school ) {
 		$out[] = array(

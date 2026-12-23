@@ -11,7 +11,7 @@ if ( PHP_SAPI !== 'cli' ) {
 
 const DAY_IN_SECONDS = 86400;
 
-class FlzPerson {
+class FlzlibPerson {
 	public string|null $name = null;
 	public string|null $firstName = null;
 	public string|null $email = null;
@@ -27,13 +27,13 @@ class FlzPerson {
 	}
 }
 
-final class FlzPuActivationTestUi {
+final class FlzpuActivationTestUi {
 	public function notice( string $message, string $type ): string {
 		return $type . ':' . $message;
 	}
 }
 
-final class FlzPuActivationTestDie extends RuntimeException {
+final class FlzpuActivationTestDie extends RuntimeException {
 	public string $title;
 	public array $arguments;
 
@@ -68,8 +68,8 @@ function wp_unslash( mixed $value ): mixed {
 	return $value;
 }
 
-function flzlib_ui(): FlzPuActivationTestUi {
-	return new FlzPuActivationTestUi();
+function flzlib_ui(): FlzpuActivationTestUi {
+	return new FlzpuActivationTestUi();
 }
 
 function wp_kses_post( string $value ): string {
@@ -81,13 +81,13 @@ function esc_html__( string $value ): string {
 }
 
 function wp_die( string $message, string $title, array $arguments ): never {
-	throw new FlzPuActivationTestDie( $message, $title, $arguments );
+	throw new FlzpuActivationTestDie( $message, $title, $arguments );
 }
 
-require dirname( __DIR__ ) . '/classes/FlzPuParticipant.php';
+require dirname( __DIR__ ) . '/classes/FlzpuParticipant.php';
 require dirname( __DIR__ ) . '/frontend.php';
 
-$participant = new FlzPuParticipant( array() );
+$participant = new FlzpuParticipant( array() );
 $participant->id = 42;
 $link = $participant->generate_activation_link();
 if ( 'https://example.test/?flzpu_activate=1&id=42&token=activation-token' !== $link ) {
@@ -101,7 +101,7 @@ $_GET = array( 'flzpu_activate' => '1' );
 try {
 	flzpu_handle_activation_request();
 	throw new RuntimeException( 'Ein unvollständiger Aktivierungslink wurde nicht beendet.' );
-} catch ( FlzPuActivationTestDie $response ) {
+} catch ( FlzpuActivationTestDie $response ) {
 	if ( 'Aktivierung' !== $response->title || 200 !== $response->arguments['response'] ) {
 		throw new RuntimeException( 'Der ungültige Aktivierungslink erzeugt keine sichere Fehlerantwort.' );
 	}

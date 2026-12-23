@@ -32,7 +32,7 @@ function flzpu_probeunterricht_form($atts): string
 				throw new UnexpectedValueException( 'Die Teilnehmerdaten besitzen kein gültiges Array-Format.' );
 			}
 			$school_id = isset( $participant_post['school_id'] ) ? absint( $participant_post['school_id'] ) : 0;
-			$participant = FlzPuRegistrationService::register(
+			$participant = FlzpuRegistrationService::register(
 				$participant_post + array( 'school_id' => $school_id )
 			);
 
@@ -54,9 +54,9 @@ function flzpu_probeunterricht_form($atts): string
 			}
 		}
 
-		$flzpu_max_reached = (int) FlzPuSetting::get_value_by_name( 'MaxTeilnehmerGesamt' )
-			- FlzPuParticipant::count_by() <= 0;
-		$flzpu_schools = FlzPuSchool::get_all_by( order_by: 'name' );
+		$flzpu_max_reached = (int) FlzpuSetting::get_value_by_name( 'MaxTeilnehmerGesamt' )
+			- FlzpuParticipant::count_by() <= 0;
+		$flzpu_schools = FlzpuSchool::get_all_by( order_by: 'name' );
 	} catch ( Throwable $error ) {
 		flzpu_log_error( $error, 'Verarbeiten der öffentlichen Probeunterrichtsseite' );
 		$out .= flzlib_ui()->notice( 'Die Anfrage konnte wegen eines technischen Fehlers nicht verarbeitet werden. Bitte später erneut versuchen.', 'error' );
@@ -87,9 +87,9 @@ function flzpu_handle_activation_request(): void
 
 	try {
 		$participant = isset( $_GET['id'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
-			? FlzPuParticipant::get_by_id( absint( wp_unslash( $_GET['id'] ) ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+			? FlzpuParticipant::get_by_id( absint( wp_unslash( $_GET['id'] ) ) ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 			: null;
-		if ( ! $participant instanceof FlzPuParticipant || ! isset( $_GET['token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
+		if ( ! $participant instanceof FlzpuParticipant || ! isset( $_GET['token'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.
 			$message = flzlib_ui()->notice( 'Der Aktivierungslink ist ungültig.', 'error' );
 		} else {
 			$message = $participant->activate( sanitize_text_field( wp_unslash( $_GET['token'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only \$_GET (Filter/Status) bzw. signierter Token-Link; Schreibzugriffe erfordern POST + Nonce.

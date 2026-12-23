@@ -5,28 +5,28 @@ defined( 'ABSPATH' ) || exit;
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 
-require_once("classes/FlzPuSchool.php");
-require_once ("classes/FlzPuParticipant.php");
-require_once( "classes/FlzPuSetting.php" );
+require_once("classes/FlzpuSchool.php");
+require_once ("classes/FlzpuParticipant.php");
+require_once( "classes/FlzpuSetting.php" );
 
 
 // Funktion zur Erstellung der Tabellen beim Aktivieren des Plugins
 function flzpu_probeunterricht_activate(): void {
 	try {
-		FlzPuSchemaMigrator::maybe_upgrade();
+		FlzpuSchemaMigrator::maybe_upgrade();
 
 		add_role(
-			'flz_pu_editor',
+			'flzpu_editor',
 			'Probeunterrichtsbeauftragte_r',
 			array(
-				'flz_pu' => true,
+				'flzpu' => true,
 			),
 		);
 		$role = get_role( 'administrator' );
 		if ( ! $role instanceof WP_Role ) {
 			throw new RuntimeException( 'Die Administratorrolle wurde nicht gefunden.' );
 		}
-		$role->add_cap( 'flz_pu' );
+		$role->add_cap( 'flzpu' );
 		add_option('flzpu_retention_enabled', 0);
 		add_option('flzpu_retention_months', 24);
 		add_option('flzpu_unconfirmed_release_enabled', 0);

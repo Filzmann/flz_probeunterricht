@@ -8,7 +8,7 @@ if ( PHP_SAPI !== 'cli' ) {
 // phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
 $root = dirname( __DIR__ );
-$participant = file_get_contents( $root . '/classes/FlzPuParticipant.php' );
+$participant = file_get_contents( $root . '/classes/FlzpuParticipant.php' );
 $frontend = file_get_contents( $root . '/frontend.php' );
 
 if ( false === $participant || false === $frontend ) {
@@ -21,7 +21,7 @@ foreach (
 		'home_url( \'/\' )'          => $participant,
 		'add_action( \'template_redirect\', \'flzpu_handle_activation_request\' )' => $frontend,
 		'isset( $_GET[\'flzpu_activate\'] )' => $frontend,
-		'! $participant instanceof FlzPuParticipant || ! isset( $_GET[\'token\'] )' => $frontend,
+		'! $participant instanceof FlzpuParticipant || ! isset( $_GET[\'token\'] )' => $frontend,
 		'wp_die(' => $frontend,
 		'wp_kses_post( $message )' => $frontend,
 		'esc_html__( \'Aktivierung\', \'flz-probeunterricht\' )' => $frontend,

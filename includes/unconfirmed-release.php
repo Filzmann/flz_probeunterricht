@@ -30,7 +30,7 @@ function flzpu_unschedule_unconfirmed_release(): void
 	}
 }
 
-function flzpu_send_unconfirmed_release_mail(FlzPuParticipant $participant, string $kind): void
+function flzpu_send_unconfirmed_release_mail(FlzpuParticipant $participant, string $kind): void
 {
 	$email = sanitize_email((string) $participant->email);
 	if (!is_email($email)) {
@@ -54,15 +54,15 @@ function flzpu_run_unconfirmed_release(): void
 	$now = current_datetime()->format('Y-m-d H:i:s');
 	$warning_end = current_datetime()->modify('+' . flzpu_unconfirmed_warning_hours() . ' hours')->format('Y-m-d H:i:s');
 	try {
-		foreach (FlzPuParticipant::find_pending_expiring_between($now, $warning_end) as $participant) {
+		foreach (FlzpuParticipant::find_pending_expiring_between($now, $warning_end) as $participant) {
 			$participant->activationWarningSentAt = $now;
 			$participant->updated_at = $now;
 			$participant->save();
 			flzpu_send_unconfirmed_release_mail($participant, 'warning');
 		}
-		foreach (FlzPuParticipant::find_pending_expired($now) as $participant) {
+		foreach (FlzpuParticipant::find_pending_expired($now) as $participant) {
 			$email_snapshot = (string) $participant->email;
-			FlzPuRegistrationService::delete($participant);
+			FlzpuRegistrationService::delete($participant);
 			$participant->email = $email_snapshot;
 			flzpu_send_unconfirmed_release_mail($participant, 'released');
 		}

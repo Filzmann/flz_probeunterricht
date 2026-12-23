@@ -3,7 +3,7 @@ defined( 'ABSPATH' ) || exit;
 
 use flzlib_db_objects\FlzlibDbObject;
 
-class FlzPuSetting extends FlzlibDbObject {
+class FlzpuSetting extends FlzlibDbObject {
 
 	public string $name;
 	public string $value;
@@ -30,7 +30,7 @@ class FlzPuSetting extends FlzlibDbObject {
 			static function () use ( $defaults ): void {
 				foreach ( $defaults as $name => $value ) {
 					if ( static::get_by_fields( array( 'name' => $name ) ) === null ) {
-						( new FlzPuSetting( array( 'name' => $name, 'value' => $value ) ) )->save();
+						( new FlzpuSetting( array( 'name' => $name, 'value' => $value ) ) )->save();
 					}
 				}
 			},

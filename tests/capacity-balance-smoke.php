@@ -18,7 +18,7 @@ namespace {
 	// Test-Exceptions werden ausschließlich von der CLI ausgewertet.
 	// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped
 
-	final class FlzPuSetting {
+	final class FlzpuSetting {
 		public static int $maximum = 2;
 		public static array $events = array();
 
@@ -28,7 +28,7 @@ namespace {
 		}
 	}
 
-	final class FlzPuSchool {
+	final class FlzpuSchool {
 		public static array $schools = array();
 		public int $id;
 		public int $available_seats;
@@ -63,10 +63,10 @@ namespace {
 		}
 	}
 
-	final class FlzPuParticipant {
+	final class FlzpuParticipant {
 		public static array $records = array();
 		public ?int $id = null;
-		public ?FlzPuSchool $school = null;
+		public ?FlzpuSchool $school = null;
 		public string $name = '';
 		public string $firstName = '';
 		public string $email = '';
@@ -109,8 +109,8 @@ namespace {
 
 	require dirname( __DIR__ ) . '/includes/class-flz-pu-registration-service.php';
 
-	$school = new FlzPuSchool( 7, 1 );
-	$participant = FlzPuRegistrationService::register(
+	$school = new FlzpuSchool( 7, 1 );
+	$participant = FlzpuRegistrationService::register(
 		array(
 			'name'      => 'Beispiel',
 			'firstName' => 'Mia',
@@ -120,12 +120,12 @@ namespace {
 			'school_id' => 7,
 		)
 	);
-	if ( 1 !== count( FlzPuParticipant::$records ) || 0 !== $school->available_seats ) {
+	if ( 1 !== count( FlzpuParticipant::$records ) || 0 !== $school->available_seats ) {
 		throw new RuntimeException( 'Anmeldung und Sitzabbuchung sind nicht gemeinsam erfolgt.' );
 	}
 
 	try {
-		FlzPuRegistrationService::register(
+		FlzpuRegistrationService::register(
 			array(
 				'name'      => 'Zweite',
 				'firstName' => 'Person',
@@ -139,17 +139,17 @@ namespace {
 	} catch ( UnexpectedValueException $error ) {
 		// Erwarteter Deny-Fall.
 	}
-	if ( 1 !== count( FlzPuParticipant::$records ) || 0 !== $school->available_seats ) {
+	if ( 1 !== count( FlzpuParticipant::$records ) || 0 !== $school->available_seats ) {
 		throw new RuntimeException( 'Der abgewiesene Vorgang hatte eine verbotene Nebenwirkung.' );
 	}
 
-	FlzPuRegistrationService::delete( $participant );
-	if ( 0 !== count( FlzPuParticipant::$records ) || 1 !== $school->available_seats ) {
+	FlzpuRegistrationService::delete( $participant );
+	if ( 0 !== count( FlzpuParticipant::$records ) || 1 !== $school->available_seats ) {
 		throw new RuntimeException( 'Löschen und Sitzfreigabe sind nicht gemeinsam erfolgt.' );
 	}
 
 	try {
-		FlzPuRegistrationService::register(
+		FlzpuRegistrationService::register(
 			array(
 				'name'      => str_repeat( 'x', 256 ),
 				'firstName' => 'Manipuliert',
@@ -162,11 +162,11 @@ namespace {
 	} catch ( UnexpectedValueException $error ) {
 		// Erwarteter Deny-Fall.
 	}
-	if ( 0 !== count( FlzPuParticipant::$records ) || 1 !== $school->available_seats ) {
+	if ( 0 !== count( FlzpuParticipant::$records ) || 1 !== $school->available_seats ) {
 		throw new RuntimeException( 'Die ungültige Anmeldung hatte eine verbotene Nebenwirkung.' );
 	}
 
-	FlzPuRegistrationService::register(
+	FlzpuRegistrationService::register(
 		array(
 			'name'      => 'Reset',
 			'firstName' => 'Test',
@@ -176,12 +176,12 @@ namespace {
 			'school_id' => 7,
 		)
 	);
-	FlzPuRegistrationService::reset( 5 );
-	if ( 0 !== count( FlzPuParticipant::$records ) || 5 !== $school->available_seats ) {
+	FlzpuRegistrationService::reset( 5 );
+	if ( 0 !== count( FlzpuParticipant::$records ) || 5 !== $school->available_seats ) {
 		throw new RuntimeException( 'Reset und neue Platzbilanz sind nicht gemeinsam erfolgt.' );
 	}
 
-	if ( array( 'lock-total', 'lock-total', 'lock-total', 'lock-total', 'lock-total' ) !== FlzPuSetting::$events ) {
+	if ( array( 'lock-total', 'lock-total', 'lock-total', 'lock-total', 'lock-total' ) !== FlzpuSetting::$events ) {
 		throw new RuntimeException( 'Die globale Kapazitätsgrenze wird nicht für jeden Schreibvorgang gesperrt.' );
 	}
 

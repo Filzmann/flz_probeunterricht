@@ -25,11 +25,11 @@ function flzpu_settings_page_content(): void
 		$posted_settings = map_deep(wp_unslash($_POST['settings']), 'sanitize_text_field');
 		flzlib_db_objects\FlzlibDbTransaction::run(
 			static function () use ($posted_settings): void {
-				FlzPuSetting::lock_capacity_limit();
-				$participant_count = FlzPuParticipant::count_by();
+				FlzpuSetting::lock_capacity_limit();
+				$participant_count = FlzpuParticipant::count_by();
 				foreach ((array) $posted_settings as $id => $value) {
-					$flzpu_setting = FlzPuSetting::get_by_id(absint($id));
-					if (!$flzpu_setting instanceof FlzPuSetting) {
+					$flzpu_setting = FlzpuSetting::get_by_id(absint($id));
+					if (!$flzpu_setting instanceof FlzpuSetting) {
 						throw new UnexpectedValueException('Eine zu speichernde Einstellung wurde nicht gefunden.');
 					}
 					if (!ctype_digit((string) $value)) {
@@ -82,7 +82,7 @@ function flzpu_settings_page_content(): void
 		);
 	}
 
-	$flzpu_settings = FlzPuSetting::get_all_by();
+	$flzpu_settings = FlzpuSetting::get_all_by();
 	$flzpu_retention_enabled = (bool) get_option('flzpu_retention_enabled', 0);
 	$flzpu_retention_months = flzpu_retention_months();
 	$flzpu_unconfirmed_release_enabled = (bool) get_option('flzpu_unconfirmed_release_enabled', 0);
@@ -130,7 +130,7 @@ function flzpu_install_demo_content(): array
 
 	flzlib_db_objects\FlzlibDbTransaction::run(
 		static function () use (&$result): void {
-			$maximum = FlzPuSetting::lock_capacity_limit();
+			$maximum = FlzpuSetting::lock_capacity_limit();
 			$schools = flzpu_ensure_demo_schools(3, $result);
 			$demo_participants = array(
 				array('name' => 'Demo-Kind', 'firstName' => 'Mia', 'email' => 'demo.probeunterricht.mia@example.test', 'class' => '6a', 'lunch' => true, 'status' => 'active'),
@@ -139,20 +139,20 @@ function flzpu_install_demo_content(): array
 			);
 
 			foreach ($demo_participants as $index => $participant_data) {
-				$participant = FlzPuParticipant::get_by_email($participant_data['email']);
-				if ($participant instanceof FlzPuParticipant) {
+				$participant = FlzpuParticipant::get_by_email($participant_data['email']);
+				if ($participant instanceof FlzpuParticipant) {
 					continue;
 				}
-				if (FlzPuParticipant::count_by() >= $maximum) {
+				if (FlzpuParticipant::count_by() >= $maximum) {
 					throw new UnexpectedValueException('Die Demo-Daten würden die globale Probeunterrichtskapazität überschreiten.');
 				}
 
-				$school = FlzPuSchool::get_by_id_for_update((int) $schools[$index % count($schools)]->id);
-				if (!$school instanceof FlzPuSchool) {
+				$school = FlzpuSchool::get_by_id_for_update((int) $schools[$index % count($schools)]->id);
+				if (!$school instanceof FlzpuSchool) {
 					throw new UnexpectedValueException('Eine Demo-Grundschule wurde nicht gefunden.');
 				}
 				if ($school->available_seats === null || $school->available_seats <= 0) {
-					$school->capacity = max(1, (int) FlzPuSetting::get_value_by_name('MaxTeilnehmerProSchule'));
+					$school->capacity = max(1, (int) FlzpuSetting::get_value_by_name('MaxTeilnehmerProSchule'));
 					$school->available_seats = $school->capacity;
 					$school->save();
 				}
@@ -163,7 +163,7 @@ function flzpu_install_demo_content(): array
 				$participant_data['isConfirmed'] = true;
 				$participant_data['created_at'] = current_time('mysql');
 				$participant_data['updated_at'] = current_time('mysql');
-				(new FlzPuParticipant($participant_data))->save();
+				(new FlzpuParticipant($participant_data))->save();
 				$result['participants']++;
 			}
 		},
@@ -175,25 +175,25 @@ function flzpu_install_demo_content(): array
 
 /**
  * @param array{schools:int,participants:int} $result
- * @return array<int,FlzPuSchool>
+ * @return array<int,FlzpuSchool>
  */
 function flzpu_ensure_demo_schools(int $needed, array &$result): array
 {
-	$schools = FlzPuSchool::get_all_by(order_by: 'name');
-	$schools = array_values(array_filter($schools, static fn($school): bool => $school instanceof FlzPuSchool));
+	$schools = FlzpuSchool::get_all_by(order_by: 'name');
+	$schools = array_values(array_filter($schools, static fn($school): bool => $school instanceof FlzpuSchool));
 
-	foreach (FlzPuSchool::example_schools as $school_name) {
+	foreach (FlzpuSchool::example_schools as $school_name) {
 		if (count($schools) >= $needed) {
 			break;
 		}
-		if (FlzPuSchool::get_by_name($school_name) instanceof FlzPuSchool) {
+		if (FlzpuSchool::get_by_name($school_name) instanceof FlzpuSchool) {
 			continue;
 		}
 
-		$school = new FlzPuSchool(
+		$school = new FlzpuSchool(
 			array(
 				'name'            => $school_name,
-				'available_seats' => max(1, (int) FlzPuSetting::get_value_by_name('MaxTeilnehmerProSchule')),
+				'available_seats' => max(1, (int) FlzpuSetting::get_value_by_name('MaxTeilnehmerProSchule')),
 			)
 		);
 		$school->save();

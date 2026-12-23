@@ -29,7 +29,7 @@ foreach (
 		"add_option('flzpu_retention_months', 24)"              => $activation,
 		"wp_privacy_personal_data_exporters"                    => $privacy,
 		"wp_privacy_personal_data_erasers"                      => $privacy,
-		"FlzPuRegistrationService::delete"                      => $privacy,
+		"FlzpuRegistrationService::delete"                      => $privacy,
 		"add_action('flzpu_daily_privacy_cleanup'"               => $privacy,
 		"if (!(bool) get_option('flzpu_retention_enabled', 0))"  => $privacy,
 		"admin_post_flzpu_delete_expired_participants"           => $privacy,

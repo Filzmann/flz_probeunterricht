@@ -38,7 +38,7 @@ function flzpu_operation_error(Throwable $error, string $operation): flzlib_db_o
  */
 function flzpu_assert_admin_request(): void
 {
-	if ( ! current_user_can( 'flz_pu' ) ) {
+	if ( ! current_user_can( 'flzpu' ) ) {
 		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-probeunterricht' ) );
 	}
 
@@ -55,7 +55,7 @@ function flzpu_assert_admin_request(): void
  */
 function flzpu_assert_csv_export_request(string $nonce_action): void
 {
-	if (!current_user_can('flz_pu')) {
+	if (!current_user_can('flzpu')) {
 		wp_die(esc_html__('Keine Berechtigung.', 'flz-probeunterricht'));
 	}
 

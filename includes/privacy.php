@@ -34,8 +34,8 @@ function flzpu_privacy_exporter(string $email_address, int $page = 1): array
 	}
 
 	$data = array();
-	foreach (FlzPuParticipant::get_all_by(array('email' => sanitize_email($email_address))) as $participant) {
-		if (!$participant instanceof FlzPuParticipant) {
+	foreach (FlzpuParticipant::get_all_by(array('email' => sanitize_email($email_address))) as $participant) {
+		if (!$participant instanceof FlzpuParticipant) {
 			continue;
 		}
 		$data[] = array(
@@ -69,12 +69,12 @@ function flzpu_privacy_eraser(string $email_address, int $page = 1): array
 		return $result;
 	}
 
-	foreach (FlzPuParticipant::get_all_by(array('email' => sanitize_email($email_address))) as $participant) {
-		if (!$participant instanceof FlzPuParticipant) {
+	foreach (FlzpuParticipant::get_all_by(array('email' => sanitize_email($email_address))) as $participant) {
+		if (!$participant instanceof FlzpuParticipant) {
 			continue;
 		}
 		try {
-			FlzPuRegistrationService::delete($participant);
+			FlzpuRegistrationService::delete($participant);
 			$result['items_removed'] = true;
 		} catch (Throwable $error) {
 			flzpu_log_error($error, 'Löschen eines Probeunterricht-Datensatzes über den WordPress-Privacy-Eraser');
@@ -127,8 +127,8 @@ function flzpu_run_privacy_cleanup(): int
 function flzpu_delete_expired_participants(): int
 {
 	$deleted = 0;
-	foreach (FlzPuParticipant::find_expired(flzpu_retention_cutoff()) as $participant) {
-		FlzPuRegistrationService::delete($participant);
+	foreach (FlzpuParticipant::find_expired(flzpu_retention_cutoff()) as $participant) {
+		FlzpuRegistrationService::delete($participant);
 		++$deleted;
 	}
 
@@ -137,7 +137,7 @@ function flzpu_delete_expired_participants(): int
 
 function flzpu_handle_manual_privacy_cleanup(): void
 {
-	if (!current_user_can('flz_pu')) {
+	if (!current_user_can('flzpu')) {
 		wp_die(esc_html__('Keine Berechtigung.', 'flz-probeunterricht'));
 	}
 	check_admin_referer('flzpu_delete_expired_participants');
