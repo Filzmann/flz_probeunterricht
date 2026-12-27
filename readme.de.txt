@@ -31,6 +31,13 @@ Abhängigkeiten: keine — das Plugin ist self-contained. Die verwendeten Shared
 1. FLZ Probeunterricht installieren und aktivieren.
 2. Schulen und Kapazitäten im Admin konfigurieren; eine Seite mit `[flzpu]` anlegen.
 
+== Screenshots ==
+
+1. 1. Teilnehmende im Backoffice (screenshot-1.png)
+2. 2. Schulverwaltung (screenshot-2.png)
+3. 3. Einstellungen (screenshot-3.png)
+4. 4. Öffentliches Anmeldeformular (screenshot-4.png)
+
 == Changelog ==
 
 = 1.1.7 =

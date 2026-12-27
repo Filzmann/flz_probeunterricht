@@ -31,6 +31,13 @@ Dependencies: none — the plugin is self-contained. The shared libraries it use
 1. Install and activate FLZ Probeunterricht.
 2. Configure schools and capacity in the admin; create a page with `[flzpu]`.
 
+== Screenshots ==
+
+1. Participants in the back office (screenshot-1.png)
+2. School management (screenshot-2.png)
+3. Settings (screenshot-3.png)
+4. Public registration form (screenshot-4.png)
+
 == Changelog ==
 
 = 1.1.7 =
