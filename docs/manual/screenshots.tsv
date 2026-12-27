@@ -1,0 +1,5 @@
+id	kategorie	zielgruppe	datei	beschreibung	synthetische_daten
+anmeldung	hauptansicht	nutzer	screenshots/anmeldung.png	Anmeldeformular für den Probeunterricht mit synthetischen Demo-Daten	ja
+admin-teilnehmende	bedienung	admin	screenshots/admin-teilnehmende.png	Admin-Ansicht der Teilnehmenden mit synthetischen Demo-Daten	ja
+admin-schulen	admin	admin	screenshots/admin-schulen.png	Admin-Ansicht der Schulen mit synthetischen Demo-Daten	ja
+admin-einstellungen	admin	admin	screenshots/admin-einstellungen.png	Admin-Einstellungen des Probeunterrichts mit synthetischen Demo-Daten	ja
