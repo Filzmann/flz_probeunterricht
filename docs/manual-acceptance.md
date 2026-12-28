@@ -122,3 +122,28 @@ PU-03/PU-04/PU-05 (Race, Nonce, CSV) sind unveränderte Plugin-Codepfade und
 wurden am 2026-12-07 gegen das damalige ZIP sowie per Komponenten-Smokes abgedeckt; das
 Vendoring ändert nur das Laden der Shared-Libraries.
 
+
+## Abnahme 2026-12-28 — Version 1.1.7 (vor Store-Einreichung; nächster Schritt nach flz-elternsprechtag)
+
+Artefakt: `build/pub-ready-20261228/flz_probeunterricht/first/flz_probeunterricht-1.1.7.zip`,
+Commit `f312e84ca1f5292bb39f51bef79f4400677aa70f`, SHA-256
+`ddbc364c1bee500fc2a6e827ed680e36a916afabf7918efdf80cf79cab8adb59` (gegen `SHA256SUMS`
+geprüft; zwei Bauten bytegleich; ZIP-Vertrag: genau eine Wurzel `flz_probeunterricht`,
+83 Dateien, kein `.git`/`vendor`/`tests`, keine Traversal-Pfade).
+Umgebung: frische neutrale DDEV-Instanz `tagore-shots` (WordPress 7.2, PHP 8.3,
+MariaDB 10.11, WP_DEBUG an), ZIP-Install unter dem Hyphen-Slug `flz-probeunterricht`
+(wie nach dem wordpress.org-Upload); alle FLZ-Symlink-Plugins vorher deaktiviert
+und in `.flz-bak` ausgelagert, DB-Dump `shots-db-backup-20261228.sql.gz` als Rückbaupunkt.
+
+| ID | Ergebnis 2026-12-28 |
+|---|---|
+| PU-01 (Frischinstall) | OK — Aktivierung aus exaktem ZIP: `Success: Activated`, kein Fatal/Warning, `activate_plugin()` ohne Ausgabe (`output_len=0`); Tabellen `wp_flzpu_participants/schools/settings` vorhanden, `flzpu_db_version=2.4.0`. |
+| PU-02 (Deaktivieren/Reaktivieren) | OK — synthetische Schule „MinMax Testschule (Demo)“ bleibt erhalten (45 → 45 → 45); keine Tabelle gelöscht. |
+| PU-09 (sichtbare Oberfläche) | OK — Seite `/shot-probeunterricht/` mit `[flzpu]` liefert HTTP 200, `lang="de"`, Titel „Probeunterricht (Demo)“. |
+| PCP | OK — Plugin Check 2.2.0 (gepinnt aus `wordpress-org/cli-tools.tsv`, aus ZIP installiert) gegen das ZIP-Install: „Success: Checks complete. No errors found.“ (0 Errors). |
+| ZIP-Inhalt | OK — eine Wurzel, 83 Dateien, vendored `lib/` gepackt, kein `Requires Plugins`. |
+| PU-10 (Rollback) | OK — ZIP-Plugin und plugin-check entfernt, Symlinks aus `.flz-bak` zurück, DB-Dump re-importiert; alle sieben FLZ-Plugins aktiv, `/shot-ags/`, `/shot-probeunterricht/`, `/shot-elternsprechtag/` HTTP 200. |
+
+`scripts/check-quality-gates --release flz_probeunterricht` auf dem sauberen Workspace: OK.
+Offen: Remote-CI-Lauf (Clean Install WP 7.2 + PCP) für Commit `f312e84` ist auf GitHub
+angestoßen, Ergebnis hier nicht einsehbar.
