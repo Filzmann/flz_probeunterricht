@@ -146,6 +146,14 @@ namespace {
 			throw new RuntimeException( 'Bootstrap muss die Fachklassen laden.' );
 		}
 
+		// Abhängigkeits-Notiz rendert einen sichtbaren Admin-Hinweis.
+		ob_start();
+		flzpu_dependency_notice();
+		$flzpu_notice = (string) ob_get_clean();
+		if ( ! str_contains( $flzpu_notice, 'flzlib_db_objects' ) ) {
+			throw new RuntimeException( 'Die Abhängigkeits-Notiz muss die Bibliotheken nennen.' );
+		}
+
 		// Deny-Pfad in einem Subprozess (Definitionen sind pro Prozess fix).
 		$flzpu_cmd = escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ );
 		$flzpu_out = array();
