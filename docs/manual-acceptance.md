@@ -24,6 +24,7 @@ verwenden. Pro Fall genau ein Ergebnis markieren und Abweichungen begründen.
 | PHP-Line-Coverage / Baseline / Ziel 85 % | Enforced Baseline 8,16 % / Ziel 85 % | keine Regression im lokalen Gate; Remote-Nachweis für den finalen Commit ausstehend |
 | Shared-Provider-/Consumer-Verträge | Workspace-/Komponentenverträge | erfolgreich |
 | Reproduzierbarkeit und Archivinhalt | Zweifacher kanonischer Bau, Manifest und SHA-256 | erfolgreich; ZIP-Installation, Aktivierung, Deaktivierung/Reaktivierung und Rückbau lokal belegt |
+| Acceptance-Prüffälle (alle Fälle, automatisiert via DDEV) | `bash scripts/check-acceptance --only flz_probeunterricht` aus dem Workspace tagore-plugins (DDEV: ../tagore-local) | alle Fälle bestanden; vollständige Falliste in `docs/acceptance-cases.md` |
 
 ## Manuelle Prüffälle
 
