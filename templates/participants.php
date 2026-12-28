@@ -42,6 +42,7 @@ $flzpu_participant_row = static function ( FlzpuParticipant $flzpu_participant )
 	$flzpu_row_id = $flzpu_is_new ? 'flzpu-participant-new' : 'flzpu-participant-' . (int) $flzpu_participant->id;
 	$flzpu_current_school_id = ! empty( $flzpu_participant->school?->id ) ? (int) $flzpu_participant->school->id : 0;
 	$flzpu_delete_action = '';
+	$flzpu_selection = '';
 	$flzpu_is_csv_removable = ! $flzpu_is_new && isset( $flzpu_participant_csv_statuses[ (int) $flzpu_participant->id ] );
 	$flzpu_name_view = esc_html( (string) ( $flzpu_participant->name ?? '' ) );
 	if ( $flzpu_is_csv_removable ) {

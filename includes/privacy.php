@@ -88,7 +88,7 @@ function flzpu_privacy_eraser(string $email_address, int $page = 1): array
 
 function flzpu_retention_months(): int
 {
-	return max(1, min(120, absint(get_option('flzpu_retention_months', 24))));
+	return flzlib_clamped_int_option('flzpu_retention_months', 24, 1, 120);
 }
 
 function flzpu_retention_cutoff(): string

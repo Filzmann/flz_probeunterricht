@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace flzlib_db_objects {
 	define( 'ABSPATH', __DIR__ . '/' );
+require_once __DIR__ . '/flzlib-stubs.php';
+
 
 	final class FlzlibDbObjectsException extends \Exception {
 		public static array $logged = array();
@@ -80,6 +82,13 @@ namespace {
 
 	#[\AllowDynamicProperties]
 	class FlzpuParticipant {
+		public int|null $id = null;
+		public string|null $name = null;
+		public string|null $class = null;
+		public bool|null $lunch = null;
+		public object|null $school = null;
+		public string|null $status = null;
+		public bool $isConfirmed = false;
 		public function __construct( array $data = array() ) {
 			foreach ( $data as $key => $value ) {
 				$this->$key = $value;

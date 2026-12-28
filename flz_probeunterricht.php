@@ -23,12 +23,7 @@ const FLZPU_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZPU_MIN_UI_COMPONENTS_VERSION = '0.1.11';
 
 function flzpu_dependencies_available(): bool {
-	return defined( 'FLZLIB_DB_OBJECTS_VERSION' )
-		&& version_compare( FLZLIB_DB_OBJECTS_VERSION, FLZPU_MIN_DB_OBJECTS_VERSION, '>=' )
-		&& class_exists( 'flzlib_db_objects\\FlzlibDbObject' )
-		&& defined( 'FLZLIB_UI_COMPONENTS_VERSION' )
-		&& version_compare( FLZLIB_UI_COMPONENTS_VERSION, FLZPU_MIN_UI_COMPONENTS_VERSION, '>=' )
-		&& function_exists( 'flzlib_ui' );
+	return flzlib_dependencies_available(FLZPU_MIN_DB_OBJECTS_VERSION, FLZPU_MIN_UI_COMPONENTS_VERSION);
 }
 
 function flzpu_dependency_notice(): void {

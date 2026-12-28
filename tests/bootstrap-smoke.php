@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace flzlib_db_objects {
 	define( 'ABSPATH', __DIR__ . '/' );
+require_once __DIR__ . '/flzlib-stubs.php';
+
 
 	class FlzlibDbObject {}
 
@@ -14,6 +16,26 @@ namespace flzlib_db_objects {
 			return new self( $operation, 0, $previous );
 		}
 	}
+
+	abstract class FlzlibKeyValueSetting extends FlzlibDbObject {
+		public string $name;
+		public string $value;
+		public function __construct( array $data ) {
+			if (method_exists(get_parent_class($this), '__construct')) {
+				parent::__construct($data['id'] ?? null);
+			}
+			$this->name = $data['name'];
+			$this->value = $data['value'];
+		}
+		public static function get_value_by_name( string $name ): string {
+			$setting = static::get_by_fields(array('name' => function_exists('sanitize_text_field') ? sanitize_text_field($name) : $name));
+			return $setting === null ? '' : (string) $setting->value;
+		}
+		protected function prepareDataForSaving(): array {
+			return array('name' => $this->name, 'value' => $this->value);
+		}
+	}
+
 
 	final class FlzlibDbTransaction {
 		public static function run( callable $callback, string $operation ) {

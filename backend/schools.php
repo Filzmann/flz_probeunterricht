@@ -20,57 +20,9 @@ function flzpu_schools_page_content(): void
 {
 	flzpu_assert_admin_request();
 
-	$flzpu_school_csv_notice = flzpu_process_schools_csv_file();
-	$flzpu_school_csv_stage_ready = FlzlibCsvImportStage::exists('flzpu:schools', get_current_user_id());
-
-	if (isset($_POST['school_submit'])) {
-		$name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
-		$capacity = isset($_POST['capacity']) ? max(0, intval(wp_unslash($_POST['capacity']))) : 0;
-
-		if ($name !== '') {
-			$school_id = isset($_POST['school_id']) && $_POST['school_id'] !== ''
-				? absint(wp_unslash($_POST['school_id']))
-				: null;
-			flzlib_db_objects\FlzlibDbTransaction::run(
-				static function () use ($school_id, $name, $capacity): void {
-					FlzpuSetting::lock_capacity_limit();
-					$flzpu_school = $school_id
-						? FlzpuSchool::get_by_id_for_update($school_id)
-						: new FlzpuSchool(array('name' => $name, 'capacity' => $capacity, 'available_seats' => $capacity));
-					if (!$flzpu_school instanceof FlzpuSchool) {
-						throw new UnexpectedValueException('Die zu speichernde Grundschule wurde nicht gefunden.');
-					}
-					$participants = $school_id ? FlzpuParticipant::count_by(array('school_id' => $school_id)) : 0;
-					if ($capacity < $participants) {
-						throw new UnexpectedValueException('Die Gesamtkapazität darf nicht unter der aktuellen Teilnehmerzahl liegen.');
-					}
-					$flzpu_school->name = $name;
-					$flzpu_school->capacity = $capacity;
-					$flzpu_school->available_seats = $capacity - $participants;
-					$flzpu_school->save();
-				},
-				'Speichern einer Grundschule und ihrer Kapazität'
-			);
-		}
-	}
-
-	if (isset($_POST['school_delete'])) {
-		$school_id = absint(wp_unslash($_POST['school_delete']));
-		flzlib_db_objects\FlzlibDbTransaction::run(
-			static function () use ($school_id): void {
-				FlzpuSetting::lock_capacity_limit();
-				$flzpu_school = FlzpuSchool::get_by_id_for_update($school_id);
-				if (!$flzpu_school instanceof FlzpuSchool) {
-					throw new UnexpectedValueException('Die zu löschende Grundschule wurde nicht gefunden.');
-				}
-				if (FlzpuParticipant::count_by(array('school_id' => $school_id)) > 0) {
-					throw new UnexpectedValueException('Eine Grundschule mit zugeordneten Teilnehmenden kann nicht gelöscht werden.');
-				}
-				$flzpu_school->delete();
-			},
-			'Löschen einer unbelegten Grundschule'
-		);
-	}
+	$flzpu_school_notices = flzpu_schools_handle_post();
+	$flzpu_school_csv_notice = $flzpu_school_notices['csv'];
+	$flzpu_school_csv_stage_ready = $flzpu_school_notices['csv_stage_ready'];
 
 	$flzpu_schools = FlzpuSchool::get_all_by(order_by: 'name');
 	$flzpu_school_csv_export_url = wp_nonce_url(
@@ -80,28 +32,140 @@ function flzpu_schools_page_content(): void
 	$flzpu_school_search = flzlib_ui_admin_filter_text('school_search');
 	$flzpu_school_orderby = flzlib_ui_admin_orderby(array('name', 'capacity'), 'name');
 	$flzpu_school_order = flzlib_ui_admin_order();
-	$flzpu_school_base_args = array('page' => 'flzpu_schools');
+	$flzpu_school_base_args = flzpu_school_base_args($flzpu_school_search);
 	if ($flzpu_school_search !== '') {
-		$flzpu_school_base_args['school_search'] = $flzpu_school_search;
-		$flzpu_schools = array_values(
-			array_filter(
-				$flzpu_schools,
-				static function (FlzpuSchool $flzpu_school) use ($flzpu_school_search): bool {
-					return false !== stripos((string) $flzpu_school->name, $flzpu_school_search);
-				}
-			)
-		);
+		$flzpu_schools = flzpu_filter_schools($flzpu_schools, $flzpu_school_search);
+	}
+	$flzpu_schools = flzpu_sort_schools($flzpu_schools, $flzpu_school_orderby, $flzpu_school_order);
+
+	include dirname(__DIR__) . '/templates/schools.php';
+}
+
+/**
+ * Führt die POST-Aktionen der Grundschulübersicht aus.
+ *
+ * @return array{csv: mixed, csv_stage_ready: bool} Hinweiswerte für das Template.
+ */
+function flzpu_schools_handle_post(): array
+{
+	$csv_notice = flzpu_process_schools_csv_file();
+	$csv_stage_ready = FlzlibCsvImportStage::exists('flzpu:schools', get_current_user_id());
+
+	if (isset($_POST['school_submit'])) {
+		$name = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
+		$capacity = isset($_POST['capacity']) ? max(0, intval(wp_unslash($_POST['capacity']))) : 0;
+		if ($name !== '') {
+			$school_id = isset($_POST['school_id']) && $_POST['school_id'] !== ''
+				? absint(wp_unslash($_POST['school_id']))
+				: null;
+			flzpu_save_school($school_id, $name, $capacity);
+		}
 	}
 
+	if (isset($_POST['school_delete'])) {
+		flzpu_delete_school(absint(wp_unslash($_POST['school_delete'])));
+	}
+
+	return array('csv' => $csv_notice, 'csv_stage_ready' => $csv_stage_ready);
+}
+
+/**
+ * Speichert eine Grundschule mit Kapazitätsprüfung in einer Transaktion.
+ */
+function flzpu_save_school(?int $school_id, string $name, int $capacity): void
+{
+	flzlib_db_objects\FlzlibDbTransaction::run(
+		static function () use ($school_id, $name, $capacity): void {
+			FlzpuSetting::lock_capacity_limit();
+			$flzpu_school = $school_id
+				? FlzpuSchool::get_by_id_for_update($school_id)
+				: new FlzpuSchool(array('name' => $name, 'capacity' => $capacity, 'available_seats' => $capacity));
+			if (!$flzpu_school instanceof FlzpuSchool) {
+				throw new UnexpectedValueException('Die zu speichernde Grundschule wurde nicht gefunden.');
+			}
+			$participants = $school_id ? FlzpuParticipant::count_by(array('school_id' => $school_id)) : 0;
+			if ($capacity < $participants) {
+				throw new UnexpectedValueException('Die Gesamtkapazität darf nicht unter der aktuellen Teilnehmerzahl liegen.');
+			}
+			$flzpu_school->name = $name;
+			$flzpu_school->capacity = $capacity;
+			$flzpu_school->available_seats = $capacity - $participants;
+			$flzpu_school->save();
+		},
+		'Speichern einer Grundschule und ihrer Kapazität'
+	);
+}
+
+/**
+ * Löscht eine unbelegte Grundschule in einer Transaktion.
+ */
+function flzpu_delete_school(int $school_id): void
+{
+	flzlib_db_objects\FlzlibDbTransaction::run(
+		static function () use ($school_id): void {
+			FlzpuSetting::lock_capacity_limit();
+			$flzpu_school = FlzpuSchool::get_by_id_for_update($school_id);
+			if (!$flzpu_school instanceof FlzpuSchool) {
+				throw new UnexpectedValueException('Die zu löschende Grundschule wurde nicht gefunden.');
+			}
+			if (FlzpuParticipant::count_by(array('school_id' => $school_id)) > 0) {
+				throw new UnexpectedValueException('Eine Grundschule mit zugeordneten Teilnehmenden kann nicht gelöscht werden.');
+			}
+			$flzpu_school->delete();
+		},
+		'Löschen einer unbelegten Grundschule'
+	);
+}
+
+/**
+ * Baut die Basis-URL-Parameter der Grundschulübersicht.
+ *
+ * @return array<string, string>
+ */
+function flzpu_school_base_args(string $search): array
+{
+	$base_args = array('page' => 'flzpu_schools');
+	if ($search !== '') {
+		$base_args['school_search'] = $search;
+	}
+	return $base_args;
+}
+
+/**
+ * Filtert Grundschulen nach dem Suchbegriff im Namen.
+ *
+ * @param FlzpuSchool[] $schools Grundschulen.
+ * @return FlzpuSchool[]
+ */
+function flzpu_filter_schools(array $schools, string $search): array
+{
+	return array_values(
+		array_filter(
+			$schools,
+			static function (FlzpuSchool $school) use ($search): bool {
+				return false !== stripos((string) $school->name, $search);
+			}
+		)
+	);
+}
+
+/**
+ * Sortiert Grundschulen nach der gewählten Spalte.
+ *
+ * @param FlzpuSchool[] $schools Grundschulen.
+ * @return FlzpuSchool[]
+ */
+function flzpu_sort_schools(array $schools, string $orderby, string $order): array
+{
 	usort(
-		$flzpu_schools,
-		static function (FlzpuSchool $left, FlzpuSchool $right) use ($flzpu_school_orderby, $flzpu_school_order): int {
+		$schools,
+		static function (FlzpuSchool $left, FlzpuSchool $right) use ($orderby, $order): int {
 			$values = array(
 				'name'            => array((string) $left->name, (string) $right->name),
 				'capacity' => array((int) $left->capacity, (int) $right->capacity),
 			);
 
-			$result = flzlib_ui_admin_compare($values[$flzpu_school_orderby][0], $values[$flzpu_school_orderby][1], $flzpu_school_order);
+			$result = flzlib_ui_admin_compare($values[$orderby][0], $values[$orderby][1], $order);
 			if (0 === $result) {
 				return flzlib_ui_admin_compare((string) $left->name, (string) $right->name, 'asc');
 			}
@@ -109,8 +173,7 @@ function flzpu_schools_page_content(): void
 			return $result;
 		}
 	);
-
-	include dirname(__DIR__) . '/templates/schools.php';
+	return $schools;
 }
 
 /**

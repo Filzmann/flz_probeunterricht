@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace flzlib_db_objects {
 	define( 'ABSPATH', __DIR__ . '/' );
+require_once __DIR__ . '/flzlib-stubs.php';
+
 	final class FlzlibDbObjectsException extends \Exception {
 		public static array $logged = array();
 

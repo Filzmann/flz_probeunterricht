@@ -7,7 +7,7 @@ defined('ABSPATH') || exit;
  */
 function flzpu_log_error(Throwable $error, string $context): void
 {
-	flzlib_db_objects\FlzlibDbObjectsException::log_error($error, 'flz_probeunterricht', $context);
+	flzlib_log_error($error, 'flz_probeunterricht', $context);
 }
 
 /**
@@ -15,10 +15,7 @@ function flzpu_log_error(Throwable $error, string $context): void
  */
 function flzpu_render_admin_error(Throwable $error, string $context): void
 {
-	flzpu_log_error($error, $context);
-	echo '<div class="notice notice-error"><p>'
-		. esc_html__('Die Daten konnten nicht verarbeitet werden. Details stehen im Serverprotokoll.', 'flz-probeunterricht')
-		. '</p></div>';
+	flzlib_ui_render_admin_error($error, 'flz_probeunterricht', $context, 'flz-probeunterricht');
 }
 
 /**
@@ -26,11 +23,7 @@ function flzpu_render_admin_error(Throwable $error, string $context): void
  */
 function flzpu_operation_error(Throwable $error, string $operation): flzlib_db_objects\FlzlibDbObjectsException
 {
-	return flzlib_db_objects\FlzlibDbObjectsException::operation(
-		$operation,
-		'Plugin flz_probeunterricht',
-		$error
-	);
+	return flzlib_operation_error($error, $operation, 'flz_probeunterricht');
 }
 
 /**
@@ -38,16 +31,7 @@ function flzpu_operation_error(Throwable $error, string $operation): flzlib_db_o
  */
 function flzpu_assert_admin_request(): void
 {
-	if ( ! current_user_can( 'flzpu' ) ) {
-		wp_die( esc_html__( 'Keine Berechtigung.', 'flz-probeunterricht' ) );
-	}
-
-	$request_method = isset( $_SERVER['REQUEST_METHOD'] )
-		? sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) )
-		: '';
-	if ( 'post' === $request_method ) {
-		check_admin_referer( 'flzpu_admin_action' );
-	}
+	flzlib_ui_assert_admin_request('flzpu', 'flz-probeunterricht', 'flzpu_admin_action');
 }
 
 /**
@@ -55,9 +39,5 @@ function flzpu_assert_admin_request(): void
  */
 function flzpu_assert_csv_export_request(string $nonce_action): void
 {
-	if (!current_user_can('flzpu')) {
-		wp_die(esc_html__('Keine Berechtigung.', 'flz-probeunterricht'));
-	}
-
-	check_admin_referer($nonce_action);
+	flzlib_ui_assert_csv_export_request('flzpu', 'flz-probeunterricht', $nonce_action);
 }

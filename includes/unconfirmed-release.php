@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 
 function flzpu_unconfirmed_release_hours(): int
 {
-	return max(1, min(720, absint(get_option('flzpu_unconfirmed_release_hours', 48))));
+	return flzlib_clamped_int_option('flzpu_unconfirmed_release_hours', 48, 1, 720);
 }
 
 function flzpu_unconfirmed_warning_hours(): int
