@@ -84,6 +84,13 @@ function wp_die( string $message, string $title, array $arguments ): never {
 	throw new FlzpuActivationTestDie( $message, $title, $arguments );
 }
 
+// Der WordPress-Guard der Produktivdateien darf den Test nicht heimlich
+// beenden; ohne ABSPATH würde require mit Exit 0 abbrechen und der Test
+// nie assertieren (siehe Learning-Candidates 2026-12-28).
+if ( ! defined( 'ABSPATH' ) ) {
+	define( 'ABSPATH', __DIR__ . '/' );
+}
+
 require dirname( __DIR__ ) . '/classes/FlzpuParticipant.php';
 require dirname( __DIR__ ) . '/frontend.php';
 
