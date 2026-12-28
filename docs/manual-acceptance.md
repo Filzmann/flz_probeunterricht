@@ -8,12 +8,12 @@ verwenden. Pro Fall genau ein Ergebnis markieren und Abweichungen begründen.
 
 | Feld | Eintrag |
 |---|---|
-| Datum / Prüfer*in | 21. September 2026 / Auftraggeber, im Arbeitsdialog bestätigt |
-| Umgebung / WordPress / PHP / Datenbank | Lokales DDEV `tagore-local` / WordPress 7.1 / PHP 8.3 / MariaDB 10.11 |
-| Browser / Version / Viewport / Zoom | Auftraggeberseitig manuell geprüft; technische Browserangaben nicht übermittelt |
-| Plugin-Version / vollständiger Git-Commit | 1.1.1 / `d5f81081e35dde863cb0f3718af0a7054b670631` |
-| Ausgangsversion / Artefakt / SHA-256 | 1.1.0 / `flz_probeunterricht-1.1.1.zip` / `e19295613dc47651fa93c16bf78fcd1aefcfe140e7d9c8555fdb719689733486` |
-| DDEV-Snapshot / Rückbaupunkt | `flz-pu-1.1.1-before-artifact`; Datenbank und Quell-Symlink nach Artefaktprüfung wiederhergestellt |
+| Datum / Prüfer*in | 2026-12-28 / Mistral Vibe (lokale DDEV-Abnahme); fachliche Abnahme Auftraggeber 21. September 2026 |
+| Umgebung / WordPress / PHP / Datenbank | Blank-Install: DDEV `tagore-shots` / WordPress 7.2 / PHP 8.3 / MariaDB 10.11; vormals `tagore-local` / WP 7.1 |
+| Browser / Version / Viewport / Zoom | Screenshots via headless Chrome (CDP) in `tagore-shots`; manuelle Browserprüfung auftraggeberseitig |
+| Plugin-Version / vollständiger Git-Commit | **1.1.7 (Release-Kandidat für Store-Einreichung)** / `f312e84ca1f5292bb39f51bef79f4400677aa70f` |
+| Ausgangsversion / Artefakt / SHA-256 | 1.1.6 / `build/pub-ready-20261228/flz_probeunterricht/first/flz_probeunterricht-1.1.7.zip` / `ddbc364c1bee500fc2a6e827ed680e36a916afabf7918efdf80cf79cab8adb59` |
+| DDEV-Snapshot / Rückbaupunkt | `shots-db-backup-20261228.sql.gz`; Symlinks + DB nach ZIP-Prüfung wiederhergestellt (siehe Abnahme 2026-12-28) |
 
 ## Automatisierte Nachweise
 
@@ -57,10 +57,10 @@ verwenden. Pro Fall genau ein Ergebnis markieren und Abweichungen begründen.
 | Feld | Eintrag |
 |---|---|
 | Erfolgreich / nicht erfolgreich / nicht geprüft | erfolgreich |
-| Kritische Abweichungen / Tickets | Keine fachlichen Abweichungen; Remote-Nachweis für den finalen Commit bleibt Delivery-Voraussetzung. |
+| Kritische Abweichungen / Tickets | Keine fachlichen Abweichungen; Release-Kandidat 1.1.7 (Commit `f312e84`) lokal vollständig abgenommen (Abnahme 2026-12-28: Blank-Install WP 7.2, PCP 0 Errors, Rollback OK); Remote-CI-Lauf für den finalen Commit bleibt Delivery-Voraussetzung. |
 | Datenschutz und Rückbau freigegeben | [x] ja [ ] nein |
 | Gesamtentscheidung | [x] abgenommen [ ] mit Auflagen abgenommen [ ] nicht abgenommen |
-| Name / Datum | Auftraggeber / 21. September 2026 |
+| Name / Datum | Auftraggeber / 21. September 2026; technischer RC-Nachweis 1.1.7 am 2026-12-28 |
 
 ## Automatisierte DDEV-Abnahme gegen das exakte Release-ZIP (2026-12-07)
 
