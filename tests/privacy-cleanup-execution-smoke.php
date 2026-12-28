@@ -217,24 +217,41 @@ namespace {
 		throw new RuntimeException( 'Der Privacy-Eraser verarbeitet ungültige E-Mail-Adressen.' );
 	}
 
-	// Allow: Capability + Nonce + Bestätigung löscht und leitet weiter.
-	// Der Handler beendet den Request nach dem Redirect mit exit; die
-	// Abschluss-Assertions laufen daher in der Shutdown-Funktion.
-	$_POST = array( 'confirm_delete_expired_participants' => '1' );
-	FlzpuPrivacyState::$expired = array( new FlzpuParticipant( 7, 'c@example.test' ) );
-	FlzpuPrivacyState::$deleted = array();
-	FlzpuPrivacyState::$redirects = array();
-	register_shutdown_function( static function (): void {
-		if ( array( 7 ) !== FlzpuPrivacyState::$deleted ) {
-			echo "FAIL: Der manuelle Cleanup hat nicht genau den abgelaufenen Teilnehmer gelöscht.\n";
-			exit( 1 );
-		}
-		if ( 1 !== count( FlzpuPrivacyState::$redirects ) || ! str_contains( FlzpuPrivacyState::$redirects[0], 'privacy_deleted=1' ) ) {
-			echo "FAIL: Der manuelle Cleanup hat nicht mit Löschanzahl weitergeleitet.\n";
-			exit( 1 );
-		}
-		echo "OK: flz_probeunterricht privacy cleanup execution smoke test\n";
-	} );
-	flzpu_handle_manual_privacy_cleanup();
-	throw new RuntimeException( 'Der manuelle Cleanup hat trotz gültiger Autorisierung nicht beendet.' );
+	if ( getenv( 'TAGORE_PRIVACY_ALLOW_CASE' ) ) {
+		// Allow-Subprozess: Capability + Nonce + Bestätigung löscht und leitet
+		// weiter. Der Handler beendet den Request nach dem Redirect mit exit —
+		// ein exit im Hauptprozess würde den phpcov-Report des Coverage-Jobs
+		// verlieren, daher läuft dieser Fall in einem eigenen Subprozess.
+		$_POST = array( 'confirm_delete_expired_participants' => '1' );
+		FlzpuPrivacyState::$expired = array( new FlzpuParticipant( 7, 'c@example.test' ) );
+		FlzpuPrivacyState::$deleted = array();
+		FlzpuPrivacyState::$redirects = array();
+		register_shutdown_function( static function (): void {
+			if ( array( 7 ) !== FlzpuPrivacyState::$deleted ) {
+				echo "FAIL: Der manuelle Cleanup hat nicht genau den abgelaufenen Teilnehmer gelöscht.\n";
+				exit( 1 );
+			}
+			if ( 1 !== count( FlzpuPrivacyState::$redirects ) || ! str_contains( FlzpuPrivacyState::$redirects[0], 'privacy_deleted=1' ) ) {
+				echo "FAIL: Der manuelle Cleanup hat nicht mit Löschanzahl weitergeleitet.\n";
+				exit( 1 );
+			}
+			echo "OK: allow-case\n";
+		} );
+		flzpu_handle_manual_privacy_cleanup();
+		exit( 1 );
+	}
+
+	// Allow-Fall (manueller Cleanup) im Subprozess ausführen und assertieren.
+	$subprocess_output = array();
+	$subprocess_code = 0;
+	exec(
+		'TAGORE_PRIVACY_ALLOW_CASE=1 ' . escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' 2>&1',
+		$subprocess_output,
+		$subprocess_code
+	);
+	if ( 0 !== $subprocess_code || ! in_array( 'OK: allow-case', $subprocess_output, true ) ) {
+		throw new RuntimeException( 'Der manuelle Cleanup mit gültiger Autorisierung schlug fehl: ' . implode( "\n", $subprocess_output ) );
+	}
+
+	echo "OK: flz_probeunterricht privacy cleanup execution smoke test\n";
 }
