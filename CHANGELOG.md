@@ -4,9 +4,9 @@ Alle wesentlichen Änderungen an `flz_probeunterricht` werden in dieser Datei
 dokumentiert. Ein Datum wird erst bei einer tatsächlichen Veröffentlichung
 ergänzt.
 
-## Unreleased
+## 1.1.8
 
-- Review-Runde 4 (wordpress.org), Version 1.1.8: Schema-Migrator löst die effektive
+- Review-Runde 4 (wordpress.org): Schema-Migrator löst die effektive
   DB-Version vor dem Legacy-Rename aus neuem und Legacy-Optionsnamen
   (`flzpu_db_version` mit Fallback auf `flz_pu_db_version`), damit die
   Reaktivierung nach einem Upgrade keine Migration erneut gegen befüllte
@@ -15,6 +15,8 @@ ergänzt.
   Header `Description` an readme angeglichen (organisationsunabhängig statt
   schulbezogen). Präfix-Scan bleibt grün (Legacy-Name wird über eine Variable
   gelesen).
+
+## Unreleased
 
 - Migration (DB 2.4.0): Legacy-Tabellen `flz_pu_*` -> `flzpu_*`, Rolle `flz_pu_editor` -> `flzpu_editor`, Capability `flz_pu` -> `flzpu`, Cron-Hook `flz_pu_hourly_unconfirmed_release` -> `flzpu_hourly_unconfirmed_release` (idempotent im Schema-Migrator).
 
