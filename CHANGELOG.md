@@ -15,6 +15,9 @@ ergänzt.
   Header `Description` an readme angeglichen (organisationsunabhängig statt
   schulbezogen). Präfix-Scan bleibt grün (Legacy-Name wird über eine Variable
   gelesen).
+- Vendored `flz_ui_components` 0.2.2: Textdomain als String-Literal in den
+  admin-guard-i18n-Aufrufen (Signatur ohne `$textdomain`), behebt die
+  `NonSingularStringLiteralDomain`-ERRORs des wordpress.org-Upload-Scans.
 
 ## Unreleased
 

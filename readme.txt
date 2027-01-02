@@ -41,7 +41,7 @@ Dependencies: none — the plugin is self-contained. The shared libraries it use
 == Changelog ==
 
 = 1.1.8 =
-* Review round 4 (wordpress.org): the schema migrator now resolves the effective DB version from the legacy option name `flz_pu_db_version` before the prefix rename, so reactivating after an upgrade no longer re-runs legacy migration against populated current tables (uncaught exception during plugin loading fixed, covered by smoke tests); plugin header description aligned with the readme (organization-independent, no school-specific claim).
+* Review round 4 (wordpress.org): the schema migrator now resolves the effective DB version from the legacy option name `flz_pu_db_version` before the prefix rename, so reactivating after an upgrade no longer re-runs legacy migration against populated current tables (uncaught exception during plugin loading fixed, covered by smoke tests); plugin header description aligned with the readme (organization-independent, no school-specific claim). Vendored `flz_ui_components` 0.2.2: text domain as literal in the admin-guard i18n calls, fixing the upload-scan `NonSingularStringLiteralDomain` errors.
 
 = 1.1.7 =
 * * Review round 3 (wordpress.org): `esc_sql()` on validated table names in the migrator, nonce hints documented, DirectDatabaseQuery hints suppressed with justification; vendored libs updated. PCP scan (all categories): 0 errors, 44 warnings (structural prefix hints of the vendored libs only).

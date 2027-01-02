@@ -41,7 +41,7 @@ Abhängigkeiten: keine — das Plugin ist self-contained. Die verwendeten Shared
 == Changelog ==
 
 = 1.1.8 =
-* Review-Runde 4 (wordpress.org): Der Schema-Migrator liest die effektive DB-Version vor dem Präfix-Rename aus dem Legacy-Optionsnamen `flz_pu_db_version` — die Reaktivierung nach einem Upgrade führt die Legacy-Migration nicht mehr gegen befüllte aktuelle Tabellen aus (uncaught Exception beim Laden behoben, per Smoke-Tests abgesichert); Plugin-Header-Beschreibung an readme angeglichen (organisationsunabhängig, ohne schulischen Bezug).
+* Review-Runde 4 (wordpress.org): Der Schema-Migrator liest die effektive DB-Version vor dem Präfix-Rename aus dem Legacy-Optionsnamen `flz_pu_db_version` — die Reaktivierung nach einem Upgrade führt die Legacy-Migration nicht mehr gegen befüllte aktuelle Tabellen aus (uncaught Exception beim Laden behoben, per Smoke-Tests abgesichert); Plugin-Header-Beschreibung an readme angeglichen (organisationsunabhängig, ohne schulischen Bezug). Vendored `flz_ui_components` 0.2.2: Textdomain als Literal in den admin-guard-i18n-Aufrufen, behebt die Upload-Scan-Fehler `NonSingularStringLiteralDomain`.
 
 = 1.1.7 =
 * Review-Runde 3 (wordpress.org): `esc_sql()` auf validierten Tabellennamen im Migrator, Nonce-Hinweise dokumentiert, DirectDatabaseQuery-Hinweise mit Begründung unterdrückt; vendored Libs aktualisiert. PCP-Scan (alle Kategorien): 0 Fehler, 44 Warnungen (nur strukturelle Präfix-Hinweise der vendored Libs).

@@ -15,7 +15,7 @@ function flzpu_log_error(Throwable $error, string $context): void
  */
 function flzpu_render_admin_error(Throwable $error, string $context): void
 {
-	flzlib_ui_render_admin_error($error, 'flz_probeunterricht', $context, 'flz-probeunterricht');
+	flzlib_ui_render_admin_error($error, 'flz_probeunterricht', $context);
 }
 
 /**
@@ -31,7 +31,7 @@ function flzpu_operation_error(Throwable $error, string $operation): flzlib_db_o
  */
 function flzpu_assert_admin_request(): void
 {
-	flzlib_ui_assert_admin_request('flzpu', 'flz-probeunterricht', 'flzpu_admin_action');
+	flzlib_ui_assert_admin_request('flzpu', 'flzpu_admin_action');
 }
 
 /**
@@ -39,5 +39,5 @@ function flzpu_assert_admin_request(): void
  */
 function flzpu_assert_csv_export_request(string $nonce_action): void
 {
-	flzlib_ui_assert_csv_export_request('flzpu', 'flz-probeunterricht', $nonce_action);
+	flzlib_ui_assert_csv_export_request('flzpu', $nonce_action);
 }
