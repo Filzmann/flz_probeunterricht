@@ -1,8 +1,8 @@
 <?php
 /*
 Plugin Name: FLZ Probeunterricht
-Description: Probeunterricht am Tagore-Gymnasium
-Version: 1.1.7
+Description: Organization-independent registration for trial lessons and open days with capacity limits, confirmation mails and CSV export.
+Version: 1.1.8
 Author: Filzmann
 License: GPLv2 or later
 Text Domain: flz-probeunterricht
@@ -17,7 +17,7 @@ defined( 'ABSPATH' ) || exit;
 // Requires-Plugins-Header nötig, die Slugs werden nie im Verzeichnis freigegeben.
 require_once __DIR__ . '/lib/loader.php';
 
-const FLZPU_VERSION = '1.1.7';
+const FLZPU_VERSION = '1.1.8';
 const FLZPU_DB_VERSION = '2.4.0';
 const FLZPU_MIN_DB_OBJECTS_VERSION = '2.1.0';
 const FLZPU_MIN_UI_COMPONENTS_VERSION = '0.1.11';

@@ -27,7 +27,7 @@ if ( false === $migration ) {
 
 foreach (
 	array(
-		"const FLZPU_VERSION = '1.1.7'"            => $bootstrap,
+		"const FLZPU_VERSION = '1.1.8'"            => $bootstrap,
 		"const FLZPU_DB_VERSION = '2.4.0'"         => $bootstrap,
 		'FlzpuSchemaMigrator::maybe_upgrade()'      => $activation,
 		'created_at DATETIME NULL'                  => $participant,

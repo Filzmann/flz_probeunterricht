@@ -399,5 +399,52 @@ namespace {
 		}
 	}
 
+	// 6) Reaktivierung nach Upgrade (Review-Befund): Die DB-Version steht nur
+	//    unter dem Legacy-Namen flz_pu_db_version und ist bereits aktuell.
+	//    Retained Legacy-Tabellen und befuellte aktuelle Tabellen duerfen keinen
+	//    erneuten Legacy-Migrationslauf ausloesen (kein uncaught exception beim Laden).
+	reset_state();
+	$db = fresh_db();
+	FlzpuTestState::$options = array( 'flz_pu_db_version' => FLZPU_DB_VERSION );
+	$db->tables = array( 'wp_flzpuparticipants', 'wp_flzpuschools', 'wp_flzpusettings', 'wp_flzpu_participants' );
+	$db->rows = array(
+		'wp_flzpuparticipants' => array( 1 => array( 'name' => 'Alt' ) ),
+		'wp_flzpu_participants' => array( 1 => array( 'name' => 'Neu' ) ),
+	);
+	FlzpuSchemaMigrator::maybe_upgrade();
+	if ( array() !== FlzpuTestState::$created_tables ) {
+		throw new RuntimeException( 'Bei nur legacy-gespeicherter aktueller Version darf keine Tabelle erneut angelegt werden.' );
+	}
+	if ( count( $db->queries ) !== 0 ) {
+		throw new RuntimeException( 'Bei nur legacy-gespeicherter aktueller Version darf keine Migration erneut laufen.' );
+	}
+
+	// 7) Upgrade mit Legacy-Versionoption unter dem alten Namen: Die Version muss
+	//    vor dem Rename aus der Legacy-Option gelesen werden, damit die Gates
+	//    (hier: < 2.0.0) nicht gegen '0' ausgewertet werden.
+	reset_state();
+	$db = fresh_db();
+	FlzpuTestState::$options = array(
+		'flz_pu_db_version' => '2.3.0',
+		'flz_pu_legacy_setting' => 'alt',
+	);
+	$db->tables = array( 'wp_flz_pu_schools', 'wp_flz_pu_participants', 'wp_flz_pu_settings', 'wp_flzpuparticipants', 'wp_flzpu_participants' );
+	$db->rows = array(
+		'wp_flzpuparticipants' => array( 1 => array( 'name' => 'Alt' ) ),
+		'wp_flzpu_participants' => array( 1 => array( 'name' => 'Neu' ) ),
+	);
+	FlzpuSchemaMigrator::maybe_upgrade();
+	if ( FLZPU_DB_VERSION !== ( FlzpuTestState::$options['flzpu_db_version'] ?? null ) ) {
+		throw new RuntimeException( 'Die DB-Version wird nach dem Upgrade nicht unter dem neuen Namen gesetzt.' );
+	}
+	if ( isset( FlzpuTestState::$options['flz_pu_db_version'] ) || isset( FlzpuTestState::$options['flz_pu_legacy_setting'] ) ) {
+		throw new RuntimeException( 'Legacy-Optionen werden nicht umbenannt/geloescht.' );
+	}
+	foreach ( $db->queries as $sql ) {
+		if ( str_starts_with( $sql, 'INSERT INTO' ) ) {
+			throw new RuntimeException( 'Die Legacy-Tabellenmigration (< 2.0.0) wurde trotz Version 2.3.0 erneut ausgefuehrt.' );
+		}
+	}
+
 	echo "OK: flz_probeunterricht schema migrator execution smoke test\n";
 }

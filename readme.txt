@@ -4,7 +4,7 @@ Tags: school, open-day, trial-lessons, registration, signup
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Dependencies: none — the plugin is self-contained. The shared libraries it use
 4. Public registration form (screenshot-4.png)
 
 == Changelog ==
+
+= 1.1.8 =
+* Review round 4 (wordpress.org): the schema migrator now resolves the effective DB version from the legacy option name `flz_pu_db_version` before the prefix rename, so reactivating after an upgrade no longer re-runs legacy migration against populated current tables (uncaught exception during plugin loading fixed, covered by smoke tests); plugin header description aligned with the readme (organization-independent, no school-specific claim).
 
 = 1.1.7 =
 * * Review round 3 (wordpress.org): `esc_sql()` on validated table names in the migrator, nonce hints documented, DirectDatabaseQuery hints suppressed with justification; vendored libs updated. PCP scan (all categories): 0 errors, 44 warnings (structural prefix hints of the vendored libs only).

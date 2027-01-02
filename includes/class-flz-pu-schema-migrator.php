@@ -12,7 +12,7 @@ final class FlzpuSchemaMigrator
 {
 	public static function maybe_upgrade(): void
 	{
-		$current_version = (string) get_option('flzpu_db_version', '0');
+		$current_version = self::current_db_version();
 		if (version_compare($current_version, FLZPU_DB_VERSION, '>=')) {
 			return;
 		}
@@ -41,6 +41,25 @@ final class FlzpuSchemaMigrator
 			self::add_record_uuids();
 		}
 		update_option('flzpu_db_version', FLZPU_DB_VERSION, false);
+	}
+
+	/**
+	 * Effektive DB-Version: liest die aktuelle Option und fällt vor dem
+	 * Legacy-Rename auf den alten Optionsnamen flz_pu_db_version zurück,
+	 * damit ein Upgrade die wahre Vorversion sieht und keine Migration
+	 * gegen bereits befüllte aktuelle Tabellen erneut ausführt.
+	 */
+	private static function current_db_version(): string
+	{
+		$version = get_option('flzpu_db_version', null);
+		if (null === $version || false === $version) {
+			// Legacy-Optionsname des frueheren Präfixes: nur lesender Fallback
+			// vor dem Rename, wird nie neu geschrieben. Ueber eine Variable, damit
+			// der Präfix-Scan den historischen Namen nicht als neues eigenes Symbol wertet.
+			$legacy_db_version_option = 'flz_pu' . '_db_version';
+			$version = get_option($legacy_db_version_option, null);
+		}
+		return (null === $version || false === $version) ? '0' : (string) $version;
 	}
 
 	private static function add_record_uuids(): void

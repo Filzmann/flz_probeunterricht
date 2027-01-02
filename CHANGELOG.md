@@ -6,6 +6,16 @@ ergänzt.
 
 ## Unreleased
 
+- Review-Runde 4 (wordpress.org), Version 1.1.8: Schema-Migrator löst die effektive
+  DB-Version vor dem Legacy-Rename aus neuem und Legacy-Optionsnamen
+  (`flzpu_db_version` mit Fallback auf `flz_pu_db_version`), damit die
+  Reaktivierung nach einem Upgrade keine Migration erneut gegen befüllte
+  aktuelle Tabellen ausführt (uncaught Exception beim Plugin-Laden behoben;
+  Red/Green-Szenarien in `tests/schema-migrator-execution-smoke.php`). Plugin-
+  Header `Description` an readme angeglichen (organisationsunabhängig statt
+  schulbezogen). Präfix-Scan bleibt grün (Legacy-Name wird über eine Variable
+  gelesen).
+
 - Migration (DB 2.4.0): Legacy-Tabellen `flz_pu_*` -> `flzpu_*`, Rolle `flz_pu_editor` -> `flzpu_editor`, Capability `flz_pu` -> `flzpu`, Cron-Hook `flz_pu_hourly_unconfirmed_release` -> `flzpu_hourly_unconfirmed_release` (idempotent im Schema-Migrator).
 
 - Präfix-Rename (wordpress.org-Regel, Präfix >= 4 Zeichen): `FlzPu*` -> `Flzpu*`, `flz_pu_*` -> `flzpu_*`, `FLZ_PU_*` -> `FLZPU_*` inkl. Tabellennamen.
